@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { X, Trash2, ShieldCheck } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { useT } from '@/lib/useT';
+import { useLang } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, remove, total } = useCart();
   const { t } = useT();
+  const { lang } = useLang();
 
   return (
     <>
@@ -23,7 +25,7 @@ export function CartDrawer() {
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-stone-200">
           <h2 className="font-serif text-xl text-stone-900">{t('yourSelection')}</h2>
-          <button onClick={closeCart} className="p-1 text-stone-500 hover:text-stone-900" aria-label="Fermer">
+          <button onClick={closeCart} className="p-1 text-stone-500 hover:text-stone-900" aria-label={t('close')}>
             <X size={20} />
           </button>
         </div>
@@ -50,9 +52,9 @@ export function CartDrawer() {
                     className="w-16 h-16 rounded object-cover bg-stone-100"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-stone-900 truncate">{diamond.name}</p>
+                    <p className="text-sm text-stone-900 truncate">{lang === 'en' && diamond.name_en ? diamond.name_en : diamond.name}</p>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      {formatPrice(diamond.price_eur)} · Réf. {diamond.stock_id}
+                      {formatPrice(diamond.price_eur)} · {t('detailRef')} {diamond.stock_id}
                     </p>
                   </div>
                   <button

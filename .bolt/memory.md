@@ -2,36 +2,29 @@
 
 ## Product intent & audience
 
-- E-commerce de diamants de couleur Fancy (Lab Grown / Naturels), inspiré fonctionnellement du site du distributeur exquisitelabdiamonds.com — sans copier logo, images ni marque.
-- Marque fictive actuelle : « Maison Lumière » (à personnaliser par le client, ainsi que coordonnées et prix).
-- Audience : acheteurs de pierres de haute qualité (carats 2–10), recherche par caractéristiques techniques précises.
+- Project: **Maison Lumière** — a French/English jewelry storefront for lab-grown diamonds, imported from GitHub repo `businessmohamed60-netizen/bijoux`.
+- Audience: jewelry customers browsing a diamond catalog, requesting quotes; also an admin managing catalog stones.
+- Pages: home, diamond collection (filters for shape, carat, color, price sorting), diamond detail pages, custom jewelry builder, buying guides, journal, FAQ, contact.
+- Features: selection drawer (add/remove diamonds, request quote), FR/EN language toggle with persisted preference, admin area (add/edit/delete catalog stones).
 
 ## Brand personality & voice
 
-- Luxe joaillier haut de gamme : ton élégant, expertise, confiance.
-- Contenu français avec libellés techniques anglais du secteur (Lab Grown, Fancy, overtones).
-- Nom de marque et coordonnées (email, téléphone, adresse) sont des placeholders à remplacer.
+- Elegant, luxury jewelry brand ("Maison Lumière"); bilingual French/English content throughout.
 
 ## Visual design & UX direction
 
-- Esthétique luxe : police serif élégante ajoutée pour les titres, palette sobre et raffinée.
-- Lucide React pour les icônes (dont logo) ; photos libres de droits uniquement.
-- Pages : accueil (bannière, bandeau de réassurance : certificat, expertise, livraison offerte UE, 14 jours retour ; collections par couleur ; newsletter), collection, détail, FAQ (3 sections), contact.
-- Catalogue : onglets Lab Grown/Naturels, filtres carats (2–10), formes (coussin, ronde, ovale, poire…), couleurs fancy avec pastilles, overtones, tri prix/carat. État des filtres reflété dans l'URL (query params), comme le site de référence.
-- Fiche produit : galerie photos, tableau de caractéristiques (carat, pureté, taille, polissage, symétrie, mesures, certificat IGI avec numéro), CTA « Ajouter à ma sélection ».
-- Panier : tiroir coulissant persistant (localStorage), orienté demande de devis plutôt que paiement direct.
+- Vite + React + Tailwind, Lucide React icons (per `.bolt/prompt` conventions).
+- Language toggle in the header; selection drawer pattern for quote requests.
 
 ## Decisions, constraints & rationale
 
-- Stack : Vite + React + Tailwind, routeur ajouté, alias `@/` (voir `.bolt/prompt` pour les instructions globales).
-- Données du catalogue (24 diamants) stockées dans Supabase : schéma + seed via migration SQL.
-- Contenu et images originaux (libres de droits) : impératif légal de non-copie du distributeur.
-- Chemin de données : contexte React (panier) + hooks dédiés pour Supabase.
-- Build TypeScript vérifié, passes.
+- Stack: `react-router-dom` added as the only extra dependency from the repo.
+- Data: app reads/writes Supabase tables for the diamond catalog (32 seeded diamonds); already wired to this project's Supabase.
+- Admin sign-in uses email accounts; the first account created becomes administrator. Keep auth credentials in secure storage only.
+- Fixed a bug from the source repo: header used a language hook without importing it.
+- Uses `@/` path alias mapping to `src/`.
 
 ## Open questions & assumptions
 
-- Nom définitif de la marque, coordonnées, prix réels et visuels propriétaires restent à fournir.
-- Hypothèse : pas de paiement en ligne pour l'instant — sélection avec demande de devis ; à confirmer.
-- Authentification non requise à ce stade ; sécuriser les clés Supabase via variables d'environnement si de nouvelles intégrations arrivent.
-- Version bilingue (FR/EN) évoquée par l'URL du distributeur — pas encore implémentée, à confirmer.
+- Assumed the seeded 32-diamond catalog is the intended production data.
+- Admin account creation flow and role assignment (first user = admin) may need hardening for real deployment.

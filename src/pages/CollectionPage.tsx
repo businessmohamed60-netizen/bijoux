@@ -20,6 +20,23 @@ const SHAPES = [
 
 const COLORS = ['Yellow', 'Pink', 'Blue', 'Green', 'Orange', 'Brown', 'Black', 'Purple'];
 
+const COLOR_KEYS: Record<string, string> = {
+  Yellow: 'colorYellow',
+  Pink: 'colorPink',
+  Blue: 'colorBlue',
+  Green: 'colorGreen',
+  Orange: 'colorOrange',
+  Brown: 'colorBrown',
+  Black: 'colorBlack',
+  Purple: 'colorPurple',
+};
+
+const OVERTONE_KEYS: Record<string, string> = {
+  Yellowish: 'ovYellowish',
+  Orangish: 'ovOrangish',
+  Greenish: 'ovGreenish',
+};
+
 const COLORLESS_GRADES = ['D', 'E', 'F'];
 
 const CLARITIES = ['VVS1', 'VVS2', 'VS1', 'VS2'];
@@ -172,7 +189,7 @@ export function CollectionPage() {
       {tab === 'Colorless' ? (
         <>
           <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">Couleur (blanc)</p>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('colorGrade')}</p>
             <div className="flex flex-wrap gap-2">
               {COLORLESS_GRADES.map((g) => (
                 <button
@@ -190,7 +207,7 @@ export function CollectionPage() {
             </div>
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">Pureté</p>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('clarityLabel')}</p>
             <div className="flex flex-wrap gap-2">
               {CLARITIES.map((c) => (
                 <button
@@ -224,7 +241,7 @@ export function CollectionPage() {
               }`}
             >
               <span className="w-3.5 h-3.5 rounded-full border border-stone-300" style={{ backgroundColor: COLOR_SWATCH[c] }} />
-              {c}
+              {t(COLOR_KEYS[c])}
             </button>
           ))}
         </div>
@@ -243,7 +260,7 @@ export function CollectionPage() {
                   : 'bg-white text-stone-700 border-stone-300 hover:border-stone-900'
               }`}
             >
-              {o}
+              {t(OVERTONE_KEYS[o])}
             </button>
           ))}
         </div>
@@ -282,20 +299,20 @@ export function CollectionPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <div className="flex">
             {[
-              { value: 'Lab Grown', label: 'Fancy Color · Lab Grown' },
-              { value: 'Colorless', label: 'Incolores · Lab Grown' },
-              { value: 'Natural', label: 'Naturels' },
-            ].map((t) => (
+              { value: 'Lab Grown', key: 'tabFancy' },
+              { value: 'Colorless', key: 'tabColorless' },
+              { value: 'Natural', key: 'tabNatural' },
+            ].map((tabItem) => (
               <button
-                key={t.value}
-                onClick={() => setParam('activeTab', t.value)}
+                key={tabItem.value}
+                onClick={() => setParam('activeTab', tabItem.value)}
                 className={`px-5 py-4 text-[13px] uppercase tracking-[0.14em] border-b-2 transition-colors ${
-                  tab === t.value
+                  tab === tabItem.value
                     ? 'border-stone-900 text-stone-900 font-medium'
                     : 'border-transparent text-stone-500 hover:text-stone-800'
                 }`}
               >
-                {t.label}
+                {t(tabItem.key)}
               </button>
             ))}
           </div>
@@ -365,7 +382,7 @@ export function CollectionPage() {
           <div className="absolute inset-y-0 left-0 w-[88%] max-w-sm bg-white overflow-y-auto p-6">
             <div className="flex items-center justify-between mb-6">
               <p className="font-serif text-xl text-stone-900">{t('filters')}</p>
-              <button onClick={() => setFiltersOpen(false)} aria-label="Fermer" className="p-1 text-stone-500">
+              <button onClick={() => setFiltersOpen(false)} aria-label={t('close')} className="p-1 text-stone-500">
                 <X size={20} />
               </button>
             </div>

@@ -4,17 +4,6 @@ import { formatPrice, formatCarat } from '@/lib/format';
 import { useT } from '@/lib/useT';
 import { useLang } from '@/lib/i18n';
 
-const SHAPE_LABELS: Record<string, string> = {
-  cushion: 'Coussin',
-  round: 'Ronde',
-  oval: 'Ovale',
-  pear: 'Poire',
-  emerald: 'Émeraude',
-  princess: 'Princesse',
-  radiant: 'Radiant',
-  marquise: 'Marquise',
-};
-
 export function DiamondCard({ diamond }: { diamond: Diamond }) {
   const sold = diamond.status !== 'available';
   const { t } = useT();
@@ -29,6 +18,17 @@ export function DiamondCard({ diamond }: { diamond: Diamond }) {
     princess: t('shapePrincess'),
     radiant: t('shapeRadiant'),
     marquise: t('shapeMarquise'),
+  };
+  const COLOR_LABELS: Record<string, string> = {
+    Colorless: t('colorColorless'),
+    Yellow: t('colorYellow'),
+    Pink: t('colorPink'),
+    Blue: t('colorBlue'),
+    Green: t('colorGreen'),
+    Orange: t('colorOrange'),
+    Brown: t('colorBrown'),
+    Black: t('colorBlack'),
+    Purple: t('colorPurple'),
   };
   return (
     <Link
@@ -50,7 +50,7 @@ export function DiamondCard({ diamond }: { diamond: Diamond }) {
       </div>
       <div className="p-5">
         <p className="text-[11px] uppercase tracking-[0.16em] text-stone-500">
-          {SHAPE_LABELS[diamond.shape] ?? diamond.shape} · {diamond.intensity} {diamond.color}
+          {SHAPE_LABELS[diamond.shape] ?? diamond.shape} · {diamond.intensity} {COLOR_LABELS[diamond.color] ?? diamond.color}
         </p>
         <p className="mt-1.5 text-stone-900 text-sm leading-snug line-clamp-2">{name}</p>
         <div className="mt-3 flex items-center justify-between">

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, ShoppingBag, Search } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { useT } from '@/lib/useT';
+import { useLang } from '@/lib/i18n';
 
 export function LanguageToggle({ compact = false }: { compact?: boolean }) {
   const { lang, setLang } = useLang();
