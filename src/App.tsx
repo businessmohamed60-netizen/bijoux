@@ -1,69 +1,48 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
-
-const NAV = [
-  { to: '/', label: 'Accueil', end: true },
-  { to: '/diamants', label: 'Diamants' },
-  { to: '/bijoux', label: 'Bijoux' },
-  { to: '/sur-mesure', label: 'Sur-mesure' },
-  { to: '/la-maison', label: 'La Maison' },
-  { to: '/guide', label: 'Guide des 4C' },
-  { to: '/faq', label: 'FAQ' },
-  { to: '/contact', label: 'Contact' },
-]
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { CartProvider } from '@/lib/cart';
+import { AuthProvider } from '@/lib/auth';
+import { LangProvider } from '@/lib/i18n';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { CartDrawer } from '@/components/CartDrawer';
+import { HomePage } from '@/pages/HomePage';
+import { CollectionPage } from '@/pages/CollectionPage';
+import { DiamondDetailPage } from '@/pages/DiamondDetailPage';
+import { FaqPage } from '@/pages/FaqPage';
+import { ContactPage } from '@/pages/ContactPage';
+import { CreateJewelryPage } from '@/pages/CreateJewelryPage';
+import { GuidePage } from '@/pages/GuidePage';
+import { JournalPage } from '@/pages/JournalPage';
+import { AdminPage } from '@/pages/AdminPage';
 
 export default function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const location = useLocation()
-
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [location.pathname])
-
   return (
-    <>
-      <header className="site-header">
-        <div className="topbar">
-          <span>Pierre certifiées IGI &amp; GIA</span>
-          <span className="topbar-dot">◇</span>
-          <span>Livraison assurée offerte</span>
-          <span className="topbar-dot">◇</span>
-          <span>Paiement en plusieurs fois</span>
-        </div>
-        <div className="site-header-inner">
-          <button
-            className={`burger ${menuOpen ? 'open' : ''}`}
-            aria-label="Menu"
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-          <NavLink to="/" className="brand">
-            Maison <span>Bijoux</span>
-          </NavLink>
-          <div className="header-side">
-            <NavLink to="/admin" className="btn btn-outline btn-sm">
-              Espace admin
-            </NavLink>
+    <BrowserRouter>
+      <LangProvider>
+        <AuthProvider>
+          <CartProvider>
+          <div className="min-h-screen bg-[#faf8f5] flex flex-col">
+            <Header />
+            <main className="flex-1">
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/collection" element={<CollectionPage />} />
+                <Route path="/diamond/:stockId" element={<DiamondDetailPage />} />
+                <Route path="/creer-votre-bijou" element={<CreateJewelryPage />} />
+                <Route path="/guide" element={<GuidePage />} />
+                <Route path="/journal" element={<JournalPage />} />
+                <Route path="/admin" element={<AdminPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="*" element={<HomePage />} />
+              </Routes>
+            </main>
+            <Footer />
+            <CartDrawer />
           </div>
-        </div>
-        <nav className={`site-nav ${menuOpen ? 'open' : ''}`}>
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end}>
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-      </header>
-      <Outlet />
-      <footer className="site-footer">
-        <div className="site-footer-inner">
-          <p>© 2026 Maison Bijoux — Tous droits réservés</p>
-          <p>Pierres certifiées · Livraison assurée · Paiement sécurisé</p>
-        </div>
-      </footer>
-    </>
-  )
+          </CartProvider>
+        </AuthProvider>
+      </LangProvider>
+    </BrowserRouter>
+  );
 }
