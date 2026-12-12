@@ -7,6 +7,7 @@ import { useT } from '@/lib/useT';
 
 const HERO_IMG =
   'https://images.pexels.com/photos/7568017/pexels-photo-7568017.jpeg?auto=compress&cs=tinysrgb&w=1800';
+const JEWELER_IMG = '/1797095355002.png';
 
 const TRUST = [
   { icon: Award, titleKey: 'trustCert', textKey: 'trustCertText' },
@@ -196,6 +197,38 @@ export function HomePage() {
             >
               <Sparkles size={15} /> {t('heroCta2')}
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Jeweler's note */}
+      <section className="bg-[#1c1a17] py-20 md:py-24 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-20 items-center">
+            <div className="relative max-w-md mx-auto lg:mx-0 w-full">
+              <div className="absolute -inset-3 border border-[#b89b67]/35 rounded-[2rem] translate-x-3 translate-y-3" />
+              <div className="relative aspect-[4/5] rounded-[1.75rem] overflow-hidden bg-stone-800">
+                <img
+                  src={JEWELER_IMG}
+                  alt={t('jewelerKicker')}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center grayscale-[15%]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/35 to-transparent" />
+              </div>
+            </div>
+            <div className="text-stone-100">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#d3b477] mb-4">{t('jewelerKicker')}</p>
+              <h2 className="font-serif text-4xl md:text-5xl leading-tight mb-7">{t('jewelerTitle')}</h2>
+              <div className="space-y-4 text-stone-300 text-sm leading-relaxed max-w-xl">
+                <p>{t('jewelerText1')}</p>
+                <p>{t('jewelerText2')}</p>
+              </div>
+              <blockquote className="border-l border-[#b89b67] pl-5 mt-8 max-w-lg">
+                <p className="font-serif text-2xl text-white leading-snug">{t('jewelerQuote')}</p>
+              </blockquote>
+              <p className="mt-7 text-[11px] uppercase tracking-[0.18em] text-stone-400">{t('jewelerSignature')}</p>
+            </div>
           </div>
         </div>
       </section>

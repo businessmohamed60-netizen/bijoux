@@ -40,9 +40,6 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="bg-stone-900 text-stone-200 text-[11px] tracking-[0.18em] uppercase text-center py-2 px-4">
-        {t('announce')}
-      </div>
       <div className="bg-[#faf8f5]/95 backdrop-blur border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16 gap-3">
           <button

@@ -2,29 +2,30 @@
 
 ## Product intent & audience
 
-- Project: **Maison Lumière** — a French/English jewelry storefront for lab-grown diamonds, imported from GitHub repo `businessmohamed60-netizen/bijoux`.
-- Audience: jewelry customers browsing a diamond catalog, requesting quotes; also an admin managing catalog stones.
-- Pages: home, diamond collection (filters for shape, carat, color, price sorting), diamond detail pages, custom jewelry builder, buying guides, journal, FAQ, contact.
-- Features: selection drawer (add/remove diamonds, request quote), FR/EN language toggle with persisted preference, admin area (add/edit/delete catalog stones).
+- Imported repo "bijoux": bilingual (FR/EN) e-commerce store for lab-grown diamonds, built with React + Supabase.
+- Pages: homepage, collection catalog with filters, diamond detail pages, cart, custom jewelry creation, journal, guide, FAQ, contact.
+- Admin panel manages the diamond catalog; the first registered account becomes the administrator.
+- Audience: shoppers browsing/creating custom lab-grown diamond jewelry; admins manage inventory.
 
 ## Brand personality & voice
 
-- Elegant, luxury jewelry brand ("Maison Lumière"); bilingual French/English content throughout.
+- Luxury jewelry brand; bilingual FR/EN copy throughout.
+- "Le mot du bijoutier" homepage section — jeweler's editorial voice, first-person expert persona with quote, humanizing the Maison's craftsmanship.
 
 ## Visual design & UX direction
 
-- Vite + React + Tailwind, Lucide React icons (per `.bolt/prompt` conventions).
-- Language toggle in the header; selection drawer pattern for quote requests.
+- Aesthetic: elegant luxury jewelry presentation with product imagery, catalog filtering, and detail pages.
+- "Le mot du bijoutier" section sits between the custom-creation block and the Maison values on the homepage; premium editorial portrait layout, responsive on mobile/desktop.
+- User-supplied jeweler photo (`1797095355002.png`) is now used in that section, with vertical framing adapted to the image's aspect ratio while keeping the premium style.
 
 ## Decisions, constraints & rationale
 
-- Stack: `react-router-dom` added as the only extra dependency from the repo.
-- Data: app reads/writes Supabase tables for the diamond catalog (32 seeded diamonds); already wired to this project's Supabase.
-- Admin sign-in uses email accounts; the first account created becomes administrator. Keep auth credentials in secure storage only.
-- Fixed a bug from the source repo: header used a language hook without importing it.
-- Uses `@/` path alias mapping to `src/`.
+- Extra dependency from the repo was installed; otherwise the `.bolt/prompt` package constraints apply.
+- Database migrations from the repo were applied; DB fully synced with 32 seeded diamonds (24 fancy color + 8 colorless).
+- App reads `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` from env (keep in secure env config, never commit).
+- Placeholder editorial portrait was replaced by the user-provided photo; build/typecheck validated after the change.
 
 ## Open questions & assumptions
 
-- Assumed the seeded 32-diamond catalog is the intended production data.
-- Admin account creation flow and role assignment (first user = admin) may need hardening for real deployment.
+- Cart is client-side only (no persistence across reloads/devices); user was offered DB-backed cart persistence — awaiting decision.
+- Assumed Supabase auth/admin bootstrap (first registered user = admin) is intended behavior; may need confirmation.
