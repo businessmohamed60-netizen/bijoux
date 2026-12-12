@@ -5,9 +5,8 @@ import { DiamondCard } from '@/components/DiamondCard';
 import { useDiamonds } from '@/lib/useDiamonds';
 import { useT } from '@/lib/useT';
 
-const HERO_IMG =
-  'https://images.pexels.com/photos/7568017/pexels-photo-7568017.jpeg?auto=compress&cs=tinysrgb&w=1800';
-const JEWELER_IMG = '/1797095355002.png';
+const HERO_IMG = '/أناقة_كاسا_دورو__مجوهرات_إيطالية_فاخرة.png';
+const JEWELER_IMG = '/بوتيك_كازا_دورو_للمجوهرات_الفاخرة.png';
 
 const TRUST = [
   { icon: Award, titleKey: 'trustCert', textKey: 'trustCertText' },
@@ -48,10 +47,11 @@ export function HomePage() {
       <section className="relative">
         <div className="absolute inset-0">
           <img src={HERO_IMG} alt="" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-stone-900/55" />
+          <div className="absolute inset-0 bg-[#071b12]/65" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#071b12]/80 via-[#071b12]/35 to-transparent" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-28 md:py-40 text-center">
-          <p className="text-stone-200 text-[12px] uppercase tracking-[0.3em] mb-5">
+          <p className="text-[#e6ca8b] text-[12px] uppercase tracking-[0.3em] mb-5">
             {t('heroKicker')}
           </p>
           <h1 className="font-serif text-4xl md:text-6xl text-white leading-tight max-w-3xl mx-auto">
@@ -63,13 +63,13 @@ export function HomePage() {
           <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to="/collection"
-              className="inline-block bg-white text-stone-900 text-sm uppercase tracking-[0.16em] rounded-full px-9 py-4 hover:bg-stone-100 transition-colors"
+              className="inline-block bg-[#d7b56d] text-[#12261c] text-sm uppercase tracking-[0.16em] rounded-full px-9 py-4 hover:bg-[#ecd39b] transition-colors"
             >
               {t('heroCta1')}
             </Link>
             <Link
               to="/creer-votre-bijou"
-              className="inline-block border border-white/70 text-white text-sm uppercase tracking-[0.16em] rounded-full px-9 py-4 hover:bg-white hover:text-stone-900 transition-colors"
+              className="inline-block border border-[#e6ca8b]/70 text-white text-sm uppercase tracking-[0.16em] rounded-full px-9 py-4 hover:bg-[#d7b56d] hover:text-[#12261c] transition-colors"
             >
               Créer votre bijou
             </Link>
@@ -81,7 +81,7 @@ export function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-10 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {TRUST.map(({ icon: Icon, titleKey, textKey }) => (
-            <div key={titleKey} className="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+            <div key={titleKey} className="bg-white rounded-2xl border border-stone-200 p-6 shadow-[0_12px_30px_rgba(19,40,31,0.07)]">
               <Icon size={22} strokeWidth={1.5} className="text-stone-700 mb-3" />
               <p className="text-sm font-medium text-stone-900">{t(titleKey)}</p>
               <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">{t(textKey)}</p>
@@ -254,15 +254,15 @@ export function HomePage() {
 
       {/* 4C guide */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
-        <div className="bg-stone-900 rounded-3xl px-8 py-14 text-center">
-          <Gem size={26} className="text-stone-400 mx-auto mb-5" strokeWidth={1.5} />
+        <div className="bg-[#10271d] rounded-3xl px-8 py-14 text-center border border-[#d7b56d]/20">
+          <Gem size={26} className="text-[#d7b56d] mx-auto mb-5" strokeWidth={1.5} />
           <h2 className="font-serif text-3xl text-white mb-4">{t('guideTitle')}</h2>
-          <p className="text-stone-300 text-sm leading-relaxed max-w-xl mx-auto mb-8">
+          <p className="text-stone-200 text-sm leading-relaxed max-w-xl mx-auto mb-8">
             {t('guideText')}
           </p>
           <Link
             to="/guide"
-            className="inline-block bg-white text-stone-900 text-xs uppercase tracking-[0.16em] rounded-full px-8 py-3.5 hover:bg-stone-200 transition-colors"
+            className="inline-block bg-[#d7b56d] text-[#12261c] text-xs uppercase tracking-[0.16em] rounded-full px-8 py-3.5 hover:bg-[#ecd39b] transition-colors"
           >
             {t('guideCta')}
           </Link>

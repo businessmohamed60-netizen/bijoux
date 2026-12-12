@@ -2,30 +2,32 @@
 
 ## Product intent & audience
 
-- Imported repo "bijoux": bilingual (FR/EN) e-commerce store for lab-grown diamonds, built with React + Supabase.
-- Pages: homepage, collection catalog with filters, diamond detail pages, cart, custom jewelry creation, journal, guide, FAQ, contact.
-- Admin panel manages the diamond catalog; the first registered account becomes the administrator.
-- Audience: shoppers browsing/creating custom lab-grown diamond jewelry; admins manage inventory.
+- E-commerce jewelry store imported from `github.com/businessmohamed60-netizen/bijoux`.
+- Brand identity: **CASA D'ORO — Italian Luxury Jewelry**; positioned as a true luxury maison.
+- Bilingual French/English audience and interface copy (user communicates in French).
+- Features: collection browsing, jewelry detail pages, shopping cart, custom jewelry creation, journal, FAQ, contact, and an admin area for inventory management.
 
 ## Brand personality & voice
 
-- Luxury jewelry brand; bilingual FR/EN copy throughout.
-- "Le mot du bijoutier" homepage section — jeweler's editorial voice, first-person expert persona with quote, humanizing the Maison's craftsmanship.
+- Italian luxury maison: refined, editorial, heritage-driven tone; elegant bilingual copy throughout.
+- Brand mentions updated across header, footer, editorial texts, and site metadata; no trace of prior identity remains.
 
 ## Visual design & UX direction
 
-- Aesthetic: elegant luxury jewelry presentation with product imagery, catalog filtering, and detail pages.
-- "Le mot du bijoutier" section sits between the custom-creation block and the Maison values on the homepage; premium editorial portrait layout, responsive on mobile/desktop.
-- User-supplied jeweler photo (`1797095355002.png`) is now used in that section, with vertical framing adapted to the image's aspect ratio while keeping the premium style.
+- Palette: emerald green and champagne gold, jewel-box ("écrin") luxury ambiance on the homepage.
+- Editorial typography aligned with luxury maison identity; typographic logo for CASA D'ORO.
+- User supplied the actual homepage photo; it is now used directly as the homepage hero image, unmodified (no placeholder or improvisation). The filename contains accents and is confirmed to work in the app.
 
 ## Decisions, constraints & rationale
 
-- Extra dependency from the repo was installed; otherwise the `.bolt/prompt` package constraints apply.
-- Database migrations from the repo were applied; DB fully synced with 32 seeded diamonds (24 fancy color + 8 colorless).
-- App reads `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` from env (keep in secure env config, never commit).
-- Placeholder editorial portrait was replaced by the user-provided photo; build/typecheck validated after the change.
+- Git unavailable in this environment; repo imported by direct file download.
+- Supabase project pre-seeded (32 jewelry listings) — no DB setup needed; assumed production backend.
+- Production build passes; bundle ~529 kB. Code splitting offered as optional optimization, not yet done.
+- Rebranding done across UI only, preserving existing features and user flows.
+- Do not improvise or substitute user-provided visual assets — use the exact files supplied.
+- Admin credentials, if any, live in secure storage/Supabase — never in memory or code.
 
 ## Open questions & assumptions
 
-- Cart is client-side only (no persistence across reloads/devices); user was offered DB-backed cart persistence — awaiting decision.
-- Assumed Supabase auth/admin bootstrap (first registered user = admin) is intended behavior; may need confirmation.
+- Awaiting user decision on bundle splitting for faster initial load.
+- Fine-grained design tokens (exact hex values, font families) not yet inspected/documented.

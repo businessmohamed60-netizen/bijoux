@@ -2,7 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color: #18251f;
+  background: #f8f6f0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
+  margin: 0;
   font-family: 'Jost', system-ui, sans-serif;
+  background: #f8f6f0;
+  color: #18251f;
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #d7b56d;
+  color: #12261c;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  transition-duration: 220ms;
 }

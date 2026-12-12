@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X, ShoppingBag, Search } from 'lucide-react';
+import { Menu, X, ShoppingBag, Search, Gem } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { useT } from '@/lib/useT';
 import { useLang } from '@/lib/i18n';
@@ -50,9 +50,17 @@ export function Header() {
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
-          <Link to="/" className="flex items-center gap-2 lg:flex-none">
-            <span className="font-serif text-2xl tracking-[0.25em] text-stone-900 uppercase">
-              Maison&nbsp;Lumière
+          <Link to="/" className="flex items-center gap-3 lg:flex-none">
+            <span className="w-9 h-9 rounded-full border border-stone-400 text-stone-700 flex items-center justify-center">
+              <Gem size={19} strokeWidth={1.2} />
+            </span>
+            <span className="leading-none">
+              <span className="block font-serif text-[19px] sm:text-[22px] tracking-[0.19em] text-stone-900 uppercase">
+                CASA D’ORO
+              </span>
+              <span className="block mt-1 text-[7px] sm:text-[8px] tracking-[0.28em] text-stone-500 uppercase">
+                Italian Luxury Jewelry
+              </span>
             </span>
           </Link>
 

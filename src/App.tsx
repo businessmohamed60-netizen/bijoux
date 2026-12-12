@@ -21,7 +21,7 @@ export default function App() {
       <LangProvider>
         <AuthProvider>
           <CartProvider>
-          <div className="min-h-screen bg-[#faf8f5] flex flex-col">
+          <div className="min-h-screen bg-[#f8f6f0] flex flex-col">
             <Header />
             <main className="flex-1">
               <Routes>
