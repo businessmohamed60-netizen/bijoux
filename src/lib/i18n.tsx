@@ -230,7 +230,14 @@ export const t: Dict = {
   cError: { fr: 'Une erreur est survenue. Merci de réessayer.', en: 'Something went wrong. Please try again.' },
 
   // Create jewelry
-  createKicker: { fr: 'Joaillerie personnalisée', en: 'Personalized jewelry' },
+  createKicker: { fr: 'Diamants de laboratoire de couleur', en: 'Fancy color lab-grown diamonds' },
+  fancyGuidesLabel: { fr: "Besoin d'aide ? Explorez nos guides :", en: 'Need help? Explore our guides:' },
+  trustCertTitle: { fr: 'Diamant certifié', en: 'Certified lab-grown diamond' },
+  trustExpertiseTitle: { fr: 'Expertise gemmologique', en: 'Gemological expertise' },
+  trustExpertiseText: { fr: "Une sélection guidée par l'expertise de la Maison, au-delà des caractéristiques du certificat.", en: "A selection guided by the Maison's expertise, beyond the characteristics stated on the certificate." },
+  trustDeliveryTitle: { fr: 'Livraison sécurisée offerte dans l’UE', en: 'Complimentary secure delivery within the EU' },
+  trustReturnTitle: { fr: '14 jours pour changer d’avis', en: '14 days to change your mind' },
+  adviceCta: { fr: 'Contactez-nous.', en: 'Contact us.' },
   createTitle: { fr: 'Créez votre bijou', en: 'Create your jewelry' },
   createText: { fr: 'Personnalisez une pièce unique autour du diamant de laboratoire de votre choix, sans partir de zéro. Or 18K ou platine 950, à votre convenance.', en: 'Personalize a unique piece around the lab-grown diamond of your choice, without starting from scratch. 18K gold or platinum 950, as you wish.' },
   howItWorks: { fr: 'Comment ça se passe', en: 'How it works' },
