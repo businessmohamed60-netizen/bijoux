@@ -21,16 +21,29 @@ const CLARITY_LABELS: Record<string, string> = {
   SI1: 'SI1 — légères inclusions',
 }
 
+type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'carat-desc' | 'carat-asc'
+
+const SORT_LABELS: Record<SortKey, string> = {
+  featured: 'Nos recommandations',
+  'price-asc': 'Prix croissant',
+  'price-desc': 'Prix décroissant',
+  'carat-desc': 'Carat décroissant',
+  'carat-asc': 'Carat croissant',
+}
+
 export default function Diamonds() {
   const [all, setAll] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [visible, setVisible] = useState(PAGE_SIZE)
+  const [sort, setSort] = useState<SortKey>('featured')
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   const [shape, setShape] = useState('')
   const [caratMin, setCaratMin] = useState('')
   const [caratMax, setCaratMax] = useState('')
   const [color, setColor] = useState('')
   const [clarity, setClarity] = useState('')
+  const [cut, setCut] = useState('')
   const [priceMin, setPriceMin] = useState('')
   const [priceMax, setPriceMax] = useState('')
 
@@ -44,19 +57,45 @@ export default function Diamonds() {
       })
   }, [])
 
+  const activeCount = [shape, caratMin, caratMax, color, clarity, cut, priceMin, priceMax].filter(Boolean).length
+
+  function resetFilters() {
+    setShape('')
+    setCaratMin('')
+    setCaratMax('')
+    setColor('')
+    setClarity('')
+    setCut('')
+    setPriceMin('')
+    setPriceMax('')
+    setVisible(PAGE_SIZE)
+  }
+
   const diamonds = useMemo(() => {
-    return all
+    const filtered = all
       .filter((p) => p.category === 'bague')
       .filter((p) => (shape ? p.shape === shape : true))
       .filter((p) => (caratMin ? (p.carat ?? 0) >= parseFloat(caratMin) : true))
       .filter((p) => (caratMax ? (p.carat ?? 0) <= parseFloat(caratMax) : true))
       .filter((p) => (color ? p.color === color : true))
       .filter((p) => (clarity ? p.clarity === clarity : true))
+      .filter((p) => (cut ? p.cut_grade === cut : true))
       .filter((p) => (priceMin ? p.price >= parseFloat(priceMin) : true))
       .filter((p) => (priceMax ? p.price <= parseFloat(priceMax) : true))
-  }, [all, shape, caratMin, caratMax, color, clarity, priceMin, priceMax])
 
-  const hasFilters = shape || caratMin || caratMax || color || clarity || priceMin || priceMax
+    switch (sort) {
+      case 'price-asc':
+        return [...filtered].sort((a, b) => a.price - b.price)
+      case 'price-desc':
+        return [...filtered].sort((a, b) => b.price - a.price)
+      case 'carat-desc':
+        return [...filtered].sort((a, b) => (b.carat ?? 0) - (a.carat ?? 0))
+      case 'carat-asc':
+        return [...filtered].sort((a, b) => (a.carat ?? 0) - (b.carat ?? 0))
+      default:
+        return filtered
+    }
+  }, [all, shape, caratMin, caratMax, color, clarity, cut, priceMin, priceMax, sort])
 
   return (
     <>
@@ -79,109 +118,173 @@ export default function Diamonds() {
       </section>
 
       <div className="page">
-        <div className="filters">
-          <select value={shape} onChange={(e) => setShape(e.target.value)} aria-label="Forme">
-            <option value="">Toutes les formes</option>
-            {SHAPES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <select value={caratMin} onChange={(e) => setCaratMin(e.target.value)} aria-label="Carat minimum">
-            <option value="">Carat min</option>
-            {[0.5, 1, 1.5, 2, 3].map((c) => (
-              <option key={c} value={c}>
-                {c} ct et +
-              </option>
-            ))}
-          </select>
-          <select value={caratMax} onChange={(e) => setCaratMax(e.target.value)} aria-label="Carat maximum">
-            <option value="">Carat max</option>
-            {[1, 1.5, 2, 3, 5].map((c) => (
-              <option key={c} value={c}>
-                jusqu'à {c} ct
-              </option>
-            ))}
-          </select>
-          <select value={color} onChange={(e) => setColor(e.target.value)} aria-label="Couleur">
-            <option value="">Couleur (toutes)</option>
-            {Object.entries(COLOR_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-          <select value={clarity} onChange={(e) => setClarity(e.target.value)} aria-label="Pureté">
-            <option value="">Pureté (toutes)</option>
-            {Object.keys(CLARITY_LABELS).map((k) => (
-              <option key={k} value={k}>
-                {k}
-              </option>
-            ))}
-          </select>
-          <div className="price-range">
-            <input
-              type="number"
-              placeholder="Prix min €"
-              value={priceMin}
-              onChange={(e) => setPriceMin(e.target.value)}
-              aria-label="Prix minimum"
-            />
-            <span style={{ color: 'var(--muted)' }}>–</span>
-            <input
-              type="number"
-              placeholder="Prix max €"
-              value={priceMax}
-              onChange={(e) => setPriceMax(e.target.value)}
-              aria-label="Prix maximum"
-            />
-          </div>
-          {hasFilters && (
-            <button
-              className="btn btn-outline btn-sm"
-              onClick={() => {
-                setShape('')
-                setCaratMin('')
-                setCaratMax('')
-                setColor('')
-                setClarity('')
-                setPriceMin('')
-                setPriceMax('')
-              }}
-            >
-              Réinitialiser
-            </button>
-          )}
-          <span className="count">{diamonds.length} pierre{diamonds.length !== 1 ? 's' : ''}</span>
+        <div className="catalog-toolbar">
+          <button
+            className="btn btn-outline btn-sm filters-toggle"
+            onClick={() => setFiltersOpen((o) => !o)}
+            aria-expanded={filtersOpen}
+          >
+            Filtres {activeCount > 0 && `(${activeCount})`}
+          </button>
+          <label className="sort-label">
+            <span>Trier par</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+              {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
+                <option key={k} value={k}>
+                  {SORT_LABELS[k]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
-        {loading ? (
-          <div className="loading">
-            <div className="spinner" />
-            Chargement
-          </div>
-        ) : diamonds.length === 0 ? (
-          <div className="empty">
-            <h3>Aucun diamant ne correspond à ces critères</h3>
-            <p>Élargissez votre budget ou réinitialisez les filtres.</p>
-          </div>
-        ) : (
-          <>
-            <div className="diamond-grid">
-              {diamonds.slice(0, visible).map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-            {visible < diamonds.length && (
-              <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
-                <button className="btn btn-outline" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-                  Voir plus de diamants
+        <div className="catalog-layout">
+          <aside className={`catalog-filters ${filtersOpen ? 'open' : ''}`}>
+            <div className="filter-head">
+              <span>Filtrer</span>
+              {activeCount > 0 && (
+                <button className="filter-reset" onClick={resetFilters}>
+                  Réinitialiser
                 </button>
+              )}
+            </div>
+
+            <FilterGroup title="Forme">
+              <div className="shape-grid">
+                {SHAPES.map((s) => (
+                  <button
+                    key={s}
+                    className={`shape-chip ${shape === s ? 'active' : ''}`}
+                    onClick={() => setShape(shape === s ? '' : s)}
+                  >
+                    {s}
+                  </button>
+                ))}
               </div>
+            </FilterGroup>
+
+            <FilterGroup title="Poids (carat)">
+              <div className="range-row">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  placeholder="Min"
+                  value={caratMin}
+                  onChange={(e) => setCaratMin(e.target.value)}
+                  aria-label="Carat minimum"
+                />
+                <span>–</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  placeholder="Max"
+                  value={caratMax}
+                  onChange={(e) => setCaratMax(e.target.value)}
+                  aria-label="Carat maximum"
+                />
+              </div>
+            </FilterGroup>
+
+            <FilterGroup title="Couleur">
+              <div className="grade-grid">
+                {Object.keys(COLOR_LABELS).map((c) => (
+                  <button
+                    key={c}
+                    className={`grade-chip ${color === c ? 'active' : ''}`}
+                    onClick={() => setColor(color === c ? '' : c)}
+                    title={COLOR_LABELS[c]}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </FilterGroup>
+
+            <FilterGroup title="Pureté">
+              <div className="grade-grid">
+                {Object.keys(CLARITY_LABELS).map((c) => (
+                  <button
+                    key={c}
+                    className={`grade-chip ${clarity === c ? 'active' : ''}`}
+                    onClick={() => setClarity(clarity === c ? '' : c)}
+                    title={CLARITY_LABELS[c]}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </FilterGroup>
+
+            <FilterGroup title="Taille (coupe)">
+              <select value={cut} onChange={(e) => setCut(e.target.value)}>
+                <option value="">Toutes</option>
+                <option>Excellent</option>
+                <option>Très bonne</option>
+                <option>Bonne</option>
+              </select>
+            </FilterGroup>
+
+            <FilterGroup title="Budget (€)">
+              <div className="range-row">
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Min"
+                  value={priceMin}
+                  onChange={(e) => setPriceMin(e.target.value)}
+                  aria-label="Prix minimum"
+                />
+                <span>–</span>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Max"
+                  value={priceMax}
+                  onChange={(e) => setPriceMax(e.target.value)}
+                  aria-label="Prix maximum"
+                />
+              </div>
+            </FilterGroup>
+          </aside>
+
+          <div className="catalog-results">
+            {loading ? (
+              <div className="loading">
+                <div className="spinner" />
+                Chargement
+              </div>
+            ) : diamonds.length === 0 ? (
+              <div className="empty">
+                <h3>Aucun diamant ne correspond à ces critères</h3>
+                <p>Élargissez votre budget ou réinitialisez les filtres.</p>
+              </div>
+            ) : (
+              <>
+                <p className="results-count">
+                  {diamonds.length} pierre{diamonds.length !== 1 ? 's' : ''} trouvée
+                  {diamonds.length !== 1 ? 's' : ''}
+                </p>
+                <div className="diamond-grid">
+                  {diamonds.slice(0, visible).map((p) => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+                {visible < diamonds.length && (
+                  <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+                    <button
+                      className="btn btn-outline"
+                      onClick={() => setVisible((v) => v + PAGE_SIZE)}
+                    >
+                      Voir plus de diamants
+                    </button>
+                  </div>
+                )}
+              </>
             )}
-          </>
-        )}
+          </div>
+        </div>
 
         <section className="section">
           <div className="section-head">
@@ -205,5 +308,14 @@ export default function Diamonds() {
         </section>
       </div>
     </>
+  )
+}
+
+function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="filter-group">
+      <p className="filter-title">{title}</p>
+      {children}
+    </div>
   )
 }
