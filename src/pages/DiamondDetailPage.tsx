@@ -15,7 +15,6 @@ export function DiamondDetailPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
-  const [added, setAdded] = useState(false);
   const { add, has, openCart } = useCart();
   const { t } = useT();
   const { lang } = useLang();
@@ -139,7 +138,6 @@ export function DiamondDetailPage() {
               <button
                 onClick={() => {
                   add(diamond);
-                  setAdded(true);
                   openCart();
                 }}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-stone-900 text-white text-sm uppercase tracking-[0.14em] rounded-full px-10 py-4 hover:bg-stone-700 transition-colors"

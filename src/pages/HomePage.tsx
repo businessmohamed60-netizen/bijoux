@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Truck, RotateCcw, ArrowRight, Award, Microscope, Gem, Sparkles } from 'lucide-react';
+import { Truck, RotateCcw, ArrowRight, Award, Microscope, Gem, Sparkles } from 'lucide-react';
 import { Newsletter } from '@/components/Newsletter';
 import { DiamondCard } from '@/components/DiamondCard';
 import { useDiamonds } from '@/lib/useDiamonds';
 import { useT } from '@/lib/useT';
 
-const HERO_IMG = '/أناقة_كاسا_دورو__مجوهرات_إيطالية_فاخرة.png';
-const JEWELER_IMG = '/بوتيك_كازا_دورو_للمجوهرات_الفاخرة.png';
+const HERO_IMG = 'https://images.pexels.com/photos/28146843/pexels-photo-28146843.jpeg?auto=compress&cs=tinysrgb&w=1800';
+const JEWELER_IMG = '/1797095355002.png';
 
 const TRUST = [
   { icon: Award, titleKey: 'trustCert', textKey: 'trustCertText' },

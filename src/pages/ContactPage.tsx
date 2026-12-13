@@ -29,7 +29,7 @@ export function ContactPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 lg:grid-cols-5 gap-10">
         <div className="lg:col-span-2 space-y-6">
           {[
-            { icon: Mail, titleKey: 'cEmail', line1: 'contact@casadoro.it', line2Key: 'cReply' },
+            { icon: Mail, titleKey: 'cEmail', line1: 'contact@diamvero.com', line2Key: 'cReply' },
             { icon: Phone, titleKey: 'cWhatsapp', line1: '+33 (0)1 84 60 12 47', line2Key: 'cHours' },
             { icon: MapPin, titleKey: 'cShowroom', line1: '12 rue de la Paix, 75002 Paris', line2Key: 'fShowroom' },
             { icon: Clock, titleKey: 'cAppointment', line1Key: 'cAppointmentText', line2Key: 'cVisio' },

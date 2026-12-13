@@ -13,6 +13,7 @@ import { ContactPage } from '@/pages/ContactPage';
 import { CreateJewelryPage } from '@/pages/CreateJewelryPage';
 import { GuidePage } from '@/pages/GuidePage';
 import { JournalPage } from '@/pages/JournalPage';
+import { PhilosophyPage } from '@/pages/PhilosophyPage';
 import { AdminPage } from '@/pages/AdminPage';
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
                 <Route path="/creer-votre-bijou" element={<CreateJewelryPage />} />
                 <Route path="/guide" element={<GuidePage />} />
                 <Route path="/journal" element={<JournalPage />} />
+                <Route path="/philosophie" element={<PhilosophyPage />} />
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="/faq" element={<FaqPage />} />
                 <Route path="/contact" element={<ContactPage />} />

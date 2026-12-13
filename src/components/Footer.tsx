@@ -10,9 +10,9 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
         <div>
           <p className="font-serif text-xl tracking-[0.22em] text-white uppercase mb-1">
-            CASA D’ORO
+            DIAM'VERO
           </p>
-          <p className="text-[9px] tracking-[0.28em] text-[#d7b56d] uppercase mb-4">Italian Luxury Jewelry</p>
+          <p className="text-[9px] tracking-[0.28em] text-[#d7b56d] uppercase mb-4">Fine Jewelry</p>
           <p className="text-sm leading-relaxed text-stone-400">{t('footerTagline')}</p>
         </div>
 
@@ -50,7 +50,7 @@ export function Footer() {
           <ul className="space-y-3 text-sm">
             <li className="flex items-center gap-2">
               <Mail size={15} className="text-stone-500" />
-              <a href="mailto:contact@casadoro.it" className="hover:text-white transition-colors">contact@casadoro.it</a>
+              <a href="mailto:contact@diamvero.com" className="hover:text-white transition-colors">contact@diamvero.com</a>
             </li>
             <li className="flex items-center gap-2">
               <Phone size={15} className="text-stone-500" />
@@ -71,7 +71,7 @@ export function Footer() {
 
       <div className="border-t border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] tracking-[0.14em] uppercase text-stone-500">
-          <p>© 2026 CASA D’ORO · {t('fRights')}</p>
+          <p>© 2026 DIAM'VERO · {t('fRights')}</p>
           <p>{t('fLegal')}</p>
         </div>
       </div>
