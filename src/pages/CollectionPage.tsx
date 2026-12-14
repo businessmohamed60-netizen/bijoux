@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useScrollLock } from '@/lib/useScrollLock';
 import { Link, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X, ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { DiamondCard } from '@/components/DiamondCard';
@@ -131,6 +132,7 @@ export function CollectionPage() {
   const { t } = useT();
   const [params, setParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  useScrollLock(filtersOpen);
 
   const tab = ['Natural', 'Colorless'].includes(params.get('activeTab') ?? '')
     ? (params.get('activeTab') as 'Natural' | 'Colorless')
@@ -356,9 +358,9 @@ export function CollectionPage() {
       </section>
 
       {/* Tabs */}
-      <div className="sticky top-16 lg:top-[57px] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+      <div className="sticky top-[77px] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-          <div className="flex">
+          <div className="flex min-w-0 overflow-x-auto no-scrollbar">
             {[
               { value: 'Lab Grown', key: 'tabFancy' },
               { value: 'Colorless', key: 'tabColorless' },
@@ -367,7 +369,7 @@ export function CollectionPage() {
               <button
                 key={tabItem.value}
                 onClick={() => setParam('activeTab', tabItem.value)}
-                className={`px-5 py-4 text-[13px] uppercase tracking-[0.14em] border-b-2 transition-colors ${
+                className={`shrink-0 whitespace-nowrap px-3 sm:px-5 py-4 text-[12px] sm:text-[13px] uppercase tracking-[0.1em] sm:tracking-[0.14em] border-b-2 transition-colors ${
                   tab === tabItem.value
                     ? 'border-stone-900 text-stone-900 font-medium'
                     : 'border-transparent text-stone-500 hover:text-stone-800'
@@ -377,7 +379,7 @@ export function CollectionPage() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2 py-2">
+          <div className="flex items-center gap-2 py-2 shrink-0 pl-2">
             <div className="hidden md:flex items-center border border-stone-300 rounded-full overflow-hidden">
               <button
                 onClick={() => setParam('view', null)}

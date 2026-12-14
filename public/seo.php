@@ -27,9 +27,9 @@ $ld = [
 ];
 $meta = '<title>' . $title . '</title><meta name="description" content="' . $desc . '">'
     . '<link rel="canonical" href="' . $e($url) . '">'
-    . '<meta property="og:type" content="product"><meta property="og:title" content="' . $title . '">'
+    . '<meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:site_name" content="DIAM’VERO"><meta property="og:url" content="' . $e($url) . '"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' . $title . '"><meta name="twitter:description" content="' . $desc . '"><meta name="twitter:image" content="' . $e($d['image_url']) . '"><meta property="og:type" content="product"><meta property="og:title" content="' . $title . '">'
     . '<meta property="og:description" content="' . $desc . '"><meta property="og:image" content="' . $e($d['image_url']) . '">'
     . '<script type="application/ld+json">' . json_encode($ld, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) . '</script>';
-$html = preg_replace('#<title>.*?</title>|<meta name="description"[^>]*>#s', '', $html);
+$html = preg_replace('#<title>.*?</title>|<meta name="description"[^>]*>|<meta (property="og:[a-z:_]+"|name="(twitter:[a-z]+|robots)")[^>]*>#s', '', $html);
 $parts = explode('</head>', $html, 2);
 echo $parts[0] . $meta . '</head>' . $parts[1];

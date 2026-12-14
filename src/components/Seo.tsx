@@ -1,33 +1,159 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useLang } from '@/lib/i18n';
+import { useLang, tr, type Lang } from '@/lib/i18n';
 import { fetchDiamond } from '@/lib/api';
 
-const PAGES: Record<string, [string, string, string, string]> = {
-  '/': ['Diamants de laboratoire certifiés', 'Diamants de laboratoire certifiés et joaillerie sur mesure DIAM’VERO.', 'Certified lab-grown diamonds', 'Certified lab-grown diamonds and bespoke jewellery by DIAM’VERO.'],
-  '/collection': ['Collection de diamants certifiés', 'Choisissez votre diamant de laboratoire par forme, couleur, carat et prix.', 'Certified diamond collection', 'Choose your lab-grown diamond by shape, colour, carat and price.'],
-  '/creer-votre-bijou': ['Créer votre bijou sur mesure', 'Composez une bague ou un bijou autour du diamant de votre choix.', 'Design your own jewellery', 'Design a ring or jewel around the diamond you choose.'],
-  '/guide': ['Guide du diamant : les 4C', 'Comprendre la taille, la couleur, la pureté et le carat.', 'Diamond guide: the 4Cs', 'Understand cut, colour, clarity and carat.'],
-  '/journal': ['Journal du diamant', 'Conseils et articles DIAM’VERO sur les diamants et les bijoux.', 'Diamond journal', 'DIAM’VERO advice and articles on diamonds and jewellery.'],
-  '/philosophie': ['Notre philosophie', 'La vision de la maison DIAM’VERO.', 'Our philosophy', 'The vision behind DIAM’VERO.'],
-  '/faq': ['Questions fréquentes', 'Réponses sur les diamants de laboratoire, la certification et la commande.', 'Frequently asked questions', 'Answers on lab-grown diamonds, certification and ordering.'],
-  '/contact': ['Contact', 'Contactez la maison DIAM’VERO.', 'Contact', 'Get in touch with DIAM’VERO.'],
+type Pair = { fr: [string, string]; en: [string, string]; it: [string, string] };
+
+const PAGES: Record<string, Pair> = {
+  '/': {
+    fr: ['Diamants de laboratoire certifiés', 'Diamants de laboratoire certifiés et joaillerie sur mesure DIAM’VERO.'],
+    en: ['Certified lab-grown diamonds', 'Certified lab-grown diamonds and bespoke jewellery by DIAM’VERO.'],
+    it: ['Diamanti da laboratorio certificati', 'Diamanti da laboratorio certificati e gioielleria su misura DIAM’VERO.'],
+  },
+  '/collection': {
+    fr: ['Collection de diamants certifiés', 'Choisissez votre diamant de laboratoire par forme, couleur, carat et prix.'],
+    en: ['Certified diamond collection', 'Choose your lab-grown diamond by shape, colour, carat and price.'],
+    it: ['Collezione di diamanti certificati', 'Scegliete il vostro diamante da laboratorio per forma, colore, carato e prezzo.'],
+  },
+  '/creer-votre-bijou': {
+    fr: ['Créer votre bijou sur mesure', 'Composez une bague ou un bijou autour du diamant de votre choix.'],
+    en: ['Design your own jewellery', 'Design a ring or jewel around the diamond you choose.'],
+    it: ['Create il vostro gioiello su misura', 'Componete un anello o un gioiello attorno al diamante che scegliete.'],
+  },
+  '/guide': {
+    fr: ['Guide du diamant : les 4C', 'Comprendre la taille, la couleur, la pureté et le carat.'],
+    en: ['Diamond guide: the 4Cs', 'Understand cut, colour, clarity and carat.'],
+    it: ['Guida al diamante: le 4C', 'Capire taglio, colore, purezza e carato.'],
+  },
+  '/journal': {
+    fr: ['Journal du diamant', 'Conseils et articles DIAM’VERO sur les diamants et les bijoux.'],
+    en: ['Diamond journal', 'DIAM’VERO advice and articles on diamonds and jewellery.'],
+    it: ['Journal del diamante', 'Consigli e articoli DIAM’VERO su diamanti e gioielli.'],
+  },
+  '/philosophie': {
+    fr: ['Notre philosophie', 'La vision de la maison DIAM’VERO.'],
+    en: ['Our philosophy', 'The vision behind DIAM’VERO.'],
+    it: ['La nostra filosofia', 'La visione della maison DIAM’VERO.'],
+  },
+  '/faq': {
+    fr: ['Questions fréquentes', 'Réponses sur les diamants de laboratoire, la certification et la commande.'],
+    en: ['Frequently asked questions', 'Answers on lab-grown diamonds, certification and ordering.'],
+    it: ['Domande frequenti', 'Risposte su diamanti da laboratorio, certificazione e ordini.'],
+  },
+  '/contact': {
+    fr: ['Contact', 'Contactez la maison DIAM’VERO.'],
+    en: ['Contact', 'Get in touch with DIAM’VERO.'],
+    it: ['Contatti', 'Contattate la maison DIAM’VERO.'],
+  },
 };
+
+// Pages privées ou transactionnelles : jamais indexées
+const NOINDEX: Record<string, string> = { '/admin': 'Administration', '/commander': 'Commande' };
+
+const OG_LOCALE: Record<Lang, string> = { fr: 'fr_FR', en: 'en_GB', it: 'it_IT' };
+const SITE = 'DIAM’VERO';
 
 function tag(selector: string, create: string, attrs: Record<string, string>) {
   const el = document.head.querySelector(selector) ?? document.head.appendChild(document.createElement(create));
   Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
 }
 
-function apply(title: string, description: string, noindex: boolean) {
+function jsonLd(id: string, data: unknown) {
+  const sel = `script[data-seo="${id}"]`;
+  let el = document.head.querySelector(sel);
+  if (!data) {
+    el?.remove();
+    return;
+  }
+  if (!el) {
+    el = document.head.appendChild(document.createElement('script'));
+    el.setAttribute('type', 'application/ld+json');
+    el.setAttribute('data-seo', id);
+  }
+  el.textContent = JSON.stringify(data);
+}
+
+function absolute(src: string | null | undefined) {
+  if (!src) return window.location.origin + '/bijoux-diamvero.webp';
+  return /^https?:\/\//i.test(src) ? src : window.location.origin + (src.startsWith('/') ? src : '/' + src);
+}
+
+function apply(opts: { title: string; description: string; noindex: boolean; lang: Lang; image?: string | null; type?: string }) {
+  const { title, description, noindex, lang } = opts;
   const url = window.location.origin + window.location.pathname;
-  document.title = `${title} | DIAM’VERO`;
+  const image = absolute(opts.image);
+  document.title = `${title} | ${SITE}`;
   tag('meta[name="description"]', 'meta', { name: 'description', content: description });
-  tag('meta[name="robots"]', 'meta', { name: 'robots', content: noindex ? 'noindex' : 'index,follow' });
+  tag('meta[name="robots"]', 'meta', {
+    name: 'robots',
+    content: noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1',
+  });
   tag('link[rel="canonical"]', 'link', { rel: 'canonical', href: url });
+  tag('meta[property="og:type"]', 'meta', { property: 'og:type', content: opts.type ?? 'website' });
+  tag('meta[property="og:site_name"]', 'meta', { property: 'og:site_name', content: SITE });
+  tag('meta[property="og:locale"]', 'meta', { property: 'og:locale', content: OG_LOCALE[lang] });
   tag('meta[property="og:title"]', 'meta', { property: 'og:title', content: document.title });
   tag('meta[property="og:description"]', 'meta', { property: 'og:description', content: description });
   tag('meta[property="og:url"]', 'meta', { property: 'og:url', content: url });
+  tag('meta[property="og:image"]', 'meta', { property: 'og:image', content: image });
+  tag('meta[name="twitter:card"]', 'meta', { name: 'twitter:card', content: 'summary_large_image' });
+  tag('meta[name="twitter:title"]', 'meta', { name: 'twitter:title', content: document.title });
+  tag('meta[name="twitter:description"]', 'meta', { name: 'twitter:description', content: description });
+  tag('meta[name="twitter:image"]', 'meta', { name: 'twitter:image', content: image });
+}
+
+function structured(path: string, title: string, lang: Lang) {
+  const origin = window.location.origin;
+  jsonLd('org', {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': origin + '/#organization',
+        name: SITE,
+        url: origin + '/',
+        logo: origin + '/bijoux-diamvero.webp',
+        description: PAGES['/'][lang][1],
+        areaServed: 'Worldwide',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': origin + '/#website',
+        url: origin + '/',
+        name: SITE,
+        inLanguage: lang,
+        publisher: { '@id': origin + '/#organization' },
+      },
+    ],
+  });
+
+  if (path === '/' || NOINDEX[path]) {
+    jsonLd('breadcrumb', null);
+  } else {
+    jsonLd('breadcrumb', {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: SITE, item: origin + '/' },
+        { '@type': 'ListItem', position: 2, name: title, item: origin + path },
+      ],
+    });
+  }
+
+  if (path === '/faq') {
+    const items = [];
+    for (let i = 1; i <= 10; i++) {
+      const q = tr(lang, `faqQ${i}`);
+      const a = tr(lang, `faqA${i}`);
+      if (q !== `faqQ${i}` && a !== `faqA${i}`) {
+        items.push({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } });
+      }
+    }
+    jsonLd('faq', items.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items } : null);
+  } else {
+    jsonLd('faq', null);
+  }
 }
 
 export function Seo() {
@@ -36,20 +162,63 @@ export function Seo() {
 
   useEffect(() => {
     let cancelled = false;
-    const en = lang === 'en';
     document.documentElement.lang = lang;
     const path = pathname.replace(/(.)\/$/, '$1');
+    jsonLd('product', null);
+
     if (path.startsWith('/diamond/')) {
       fetchDiamond(decodeURIComponent(path.slice(9))).then((d) => {
         if (cancelled) return;
-        if (!d) return apply('Diamant introuvable', '', true);
-        const name = (en && d.name_en) || d.name;
-        apply(name, ((en && d.description_en) || d.description || name).slice(0, 155), false);
+        if (!d) {
+          apply({ title: 'Diamant introuvable', description: '', noindex: true, lang });
+          structured(path, 'Diamant introuvable', lang);
+          jsonLd('breadcrumb', null);
+          return;
+        }
+        const name = (lang === 'en' && d.name_en) || d.name;
+        const desc = ((lang === 'en' && d.description_en) || d.description || name).slice(0, 155);
+        apply({ title: name, description: desc, noindex: false, lang, image: d.image_url, type: 'product' });
+        structured(path, name, lang);
+        const origin = window.location.origin;
+        jsonLd('breadcrumb', {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: SITE, item: origin + '/' },
+            { '@type': 'ListItem', position: 2, name: PAGES['/collection'][lang][0], item: origin + '/collection' },
+            { '@type': 'ListItem', position: 3, name, item: origin + path },
+          ],
+        });
+        jsonLd('product', {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name,
+          sku: d.stock_id,
+          description: desc,
+          image: absolute(d.image_url),
+          brand: { '@type': 'Brand', name: SITE },
+          offers: {
+            '@type': 'Offer',
+            url: origin + path,
+            priceCurrency: 'EUR',
+            price: Math.round(d.price_eur),
+            availability: 'https://schema.org/' + (d.status === 'available' ? 'InStock' : 'OutOfStock'),
+          },
+        });
       }).catch(() => {});
+    } else if (NOINDEX[path]) {
+      apply({ title: NOINDEX[path], description: '', noindex: true, lang });
+      structured(path, NOINDEX[path], lang);
     } else {
       const p = PAGES[path];
-      if (p) apply(en ? p[2] : p[0], en ? p[3] : p[1], false);
-      else apply(path === '/admin' ? 'Administration' : 'Page introuvable', '', true);
+      if (p) {
+        const [title, description] = p[lang];
+        apply({ title, description, noindex: false, lang });
+        structured(path, title, lang);
+      } else {
+        apply({ title: 'Page introuvable', description: '', noindex: true, lang });
+        structured(path, 'Page introuvable', lang);
+      }
     }
     return () => { cancelled = true; };
   }, [pathname, lang]);

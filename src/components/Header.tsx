@@ -13,7 +13,7 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         <button
           key={l}
           onClick={() => setLang(l)}
-          className={`px-2.5 py-1 uppercase tracking-[0.1em] transition-colors ${
+          className={`px-3 py-1.5 uppercase tracking-[0.1em] transition-colors ${
             lang === l ? 'bg-[#d7b56d] text-[#071b12]' : 'text-stone-200 hover:text-[#e6ca8b]' 
           }`}
         >
@@ -44,7 +44,7 @@ export function Header() {
       <div className="bg-[#071b12]/[.97] backdrop-blur-xl border-b border-[#d7b56d]/25 shadow-[0_8px_30px_rgba(7,27,18,0.16)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-[76px] gap-3">
           <button
-            className="lg:hidden p-2 -ml-2 text-[#f4e7c3] hover:text-white"
+            className="lg:hidden p-2.5 -ml-2.5 text-[#f4e7c3] hover:text-white"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={t('menu')}
           >
@@ -52,7 +52,7 @@ export function Header() {
           </button>
 
           <Link to="/" className="flex items-center gap-3 lg:flex-none group">
-            <span className="w-10 h-10 border border-[#d7b56d] text-[#e6ca8b] flex items-center justify-center rotate-45 group-hover:bg-[#d7b56d]/10 transition-colors">
+            <span className="w-10 h-10 border border-[#d7b56d] text-[#e6ca8b] hidden min-[400px]:flex items-center justify-center rotate-45 group-hover:bg-[#d7b56d]/10 transition-colors">
               <Gem size={20} strokeWidth={1.3} className="-rotate-45" />
             </span>
             <span className="leading-none">
@@ -78,17 +78,17 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1.5">
-            <LanguageToggle />
+            <div className="hidden sm:block"><LanguageToggle /></div>
             <button
               onClick={() => navigate('/collection')}
-              className="p-2 text-stone-200 hover:text-[#e6ca8b] transition-colors"
+              className="p-2.5 text-stone-200 hover:text-[#e6ca8b] transition-colors"
               aria-label={t('search')}
             >
               <Search size={20} strokeWidth={1.5} />
             </button>
             <button
               onClick={openCart}
-              className="p-2 text-stone-200 hover:text-[#e6ca8b] transition-colors relative"
+              className="p-2.5 text-stone-200 hover:text-[#e6ca8b] transition-colors relative"
               aria-label={t('cart')}
             >
               <ShoppingBag size={20} strokeWidth={1.5} />
@@ -102,13 +102,14 @@ export function Header() {
         </div>
 
         {mobileOpen && (
-          <nav className="lg:hidden border-t border-[#d7b56d]/20 bg-[#0b2519] px-6 py-5 space-y-4">
+          <nav className="lg:hidden border-t border-[#d7b56d]/20 bg-[#0b2519] px-6 py-5 space-y-2 max-h-[calc(100dvh-77px)] overflow-y-auto">
+            <div className="sm:hidden pb-3"><LanguageToggle /></div>
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
                 onClick={() => setMobileOpen(false)}
-                className="block text-sm uppercase tracking-[0.14em] text-stone-100 hover:text-[#e6ca8b]"
+                className="block py-2.5 text-sm uppercase tracking-[0.14em] text-stone-100 hover:text-[#e6ca8b]"
               >
                 {l.label}
               </Link>
@@ -116,14 +117,14 @@ export function Header() {
             <Link
               to="/contact"
               onClick={() => setMobileOpen(false)}
-              className="block text-sm uppercase tracking-[0.14em] text-stone-100 hover:text-[#e6ca8b]"
+              className="block py-2.5 text-sm uppercase tracking-[0.14em] text-stone-100 hover:text-[#e6ca8b]"
             >
               {t('navContact')}
             </Link>
             <Link
               to="/admin"
               onClick={() => setMobileOpen(false)}
-              className="block text-xs uppercase tracking-[0.14em] text-stone-400"
+              className="block py-2.5 text-xs uppercase tracking-[0.14em] text-stone-400"
             >
               Admin
             </Link>

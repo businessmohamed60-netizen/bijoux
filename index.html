@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>DIAM'VERO | Diamants de laboratoire certifiés</title>
     <meta name="description" content="DIAM'VERO, maison de diamants d'exception et de joaillerie sur mesure pensée pour durer." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,13 +11,27 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap"
       rel="stylesheet"
     />
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:image" content="https://bolt.new/static/og_default.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+    <meta name="theme-color" content="#071b12" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DIAM’VERO" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="DIAM'VERO | Diamants de laboratoire certifiés" />
+    <meta property="og:description" content="DIAM'VERO, maison de diamants d'exception et de joaillerie sur mesure pensée pour durer." />
+    <meta property="og:image" content="/bijoux-diamvero.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/bijoux-diamvero.webp" />
+    <link rel="preload" as="image" href="/bijoux-diamvero.webp" type="image/webp" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>DIAM'VERO — Diamants de laboratoire certifiés</h1>
+      <p>Diamants de laboratoire certifiés et joaillerie sur mesure. Activez JavaScript pour parcourir la collection.</p>
+      <nav>
+        <a href="/collection">Collection</a> · <a href="/creer-votre-bijou">Créer votre bijou</a> · <a href="/guide">Guide des 4C</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a>
+      </nav>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

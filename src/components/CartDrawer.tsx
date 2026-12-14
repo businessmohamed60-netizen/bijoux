@@ -4,11 +4,13 @@ import { useCart } from '@/lib/cart';
 import { useT } from '@/lib/useT';
 import { useLang } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
+import { useScrollLock } from '@/lib/useScrollLock';
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, remove, total } = useCart();
   const { t } = useT();
   const { lang } = useLang();
+  useScrollLock(isOpen);
 
   return (
     <>
@@ -19,13 +21,13 @@ export function CartDrawer() {
         onClick={closeCart}
       />
       <aside
-        className={`fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transition-transform duration-300 flex flex-col ${
+        className={`fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transition-transform duration-300 flex flex-col pb-[env(safe-area-inset-bottom,0px)] ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-stone-200">
           <h2 className="font-serif text-xl text-stone-900">{t('yourSelection')}</h2>
-          <button onClick={closeCart} className="p-1 text-stone-500 hover:text-stone-900" aria-label={t('close')}>
+          <button onClick={closeCart} className="p-2.5 -mr-2 text-stone-500 hover:text-stone-900" aria-label={t('close')}>
             <X size={20} />
           </button>
         </div>

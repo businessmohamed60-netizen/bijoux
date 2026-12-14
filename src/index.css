@@ -33,3 +33,90 @@ textarea,
 select {
   transition-duration: 220ms;
 }
+
+/* Home enrichments */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes hero-fade {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scroll-dot {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+.hero-fade { animation: hero-fade 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-float { animation: hero-float 7s ease-in-out infinite; }
+.gold-text {
+  background: linear-gradient(100deg, #b89b67 0%, #ecd39b 45%, #d7b56d 70%, #b89b67 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero-fade, .hero-float { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* Global presence */
+@keyframes city-ping {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(4.2); opacity: 0; }
+}
+@keyframes city-comet {
+  0% { left: -20%; }
+  100% { left: 110%; }
+}
+@keyframes city-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.city-ping { animation: city-ping 1.8s ease-out infinite; }
+.city-comet {
+  position: absolute;
+  top: 0;
+  width: 16%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ecd39b, transparent);
+  animation: city-comet 6s linear infinite;
+}
+.city-marquee { animation: city-marquee 40s linear infinite; }
+.city-marquee:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .city-ping, .city-comet, .city-marquee { animation: none; }
+}
+
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Mobile & tablette */
+@media (pointer: coarse) {
+  /* iOS zoome sur les champs < 16px : on l'empêche pour fluidifier commande et contact */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+a, button, [role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+body {
+  overflow-x: clip;
+}

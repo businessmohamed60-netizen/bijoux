@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useScrollLock } from '@/lib/useScrollLock';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Gem, Truck, RotateCcw, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { DiamondCard } from '@/components/DiamondCard';
@@ -100,6 +101,7 @@ export function CreateJewelryPage() {
   const [overtones, setOvertones] = useState<string[]>([]);
   const [sort, setSort] = useState('featured');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  useScrollLock(filtersOpen);
 
   const filtered = useMemo(() => {
     const f = { caratsMin, caratsMax, shapes, colors, overtones };
@@ -288,12 +290,12 @@ export function CreateJewelryPage() {
       </section>
 
       {/* Filter bar */}
-      <div className="sticky top-16 lg:top-[57px] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+      <div className="sticky top-[77px] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <p className="py-4 text-[13px] uppercase tracking-[0.14em] text-stone-900 font-medium">
             {t('colFancyTitle')}
           </p>
-          <div className="flex items-center gap-2 py-2">
+          <div className="flex items-center gap-2 py-2 shrink-0 pl-2">
             <button
               onClick={() => setFiltersOpen(true)}
               className="lg:hidden flex items-center gap-2 text-xs uppercase tracking-[0.12em] border border-stone-300 rounded-full px-4 py-2"

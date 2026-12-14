@@ -57,7 +57,7 @@ export function Viewer360({ images, alt }: { images: string[]; alt: string }) {
   };
 
   return (
-    <div className="relative rounded-3xl overflow-hidden bg-stone-100 aspect-square select-none touch-none">
+    <div className="relative rounded-3xl overflow-hidden bg-stone-100 aspect-square select-none touch-pan-y">
       {frames > 0 && (
         <div
           className="absolute inset-0 cursor-grab active:cursor-grabbing"
