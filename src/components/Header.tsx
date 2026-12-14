@@ -9,7 +9,7 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
   const { lang, setLang } = useLang();
   return (
     <div className={`flex items-center rounded-full border border-[#d7b56d]/60 overflow-hidden ${compact ? 'text-[11px]' : 'text-[11px]'}`}>
-      {(['fr', 'en'] as const).map((l) => (
+      {(['fr', 'en', 'it'] as const).map((l) => (
         <button
           key={l}
           onClick={() => setLang(l)}

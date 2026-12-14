@@ -1,5 +1,7 @@
 export interface Diamond {
-  id: string;
+  // Identifiant technique : nombre auto-incrémenté sous MySQL,
+  // chaîne dans les données de démonstration locales.
+  id: string | number;
   stock_id: string;
   name: string;
   name_en: string | null;

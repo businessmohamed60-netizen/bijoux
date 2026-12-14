@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ShieldCheck, Truck, RotateCcw, ShoppingBag, Check, ChevronLeft, Loader2 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { fetchDiamond } from '@/lib/api';
 import { formatPrice, formatCarat } from '@/lib/format';
 import { useCart } from '@/lib/cart';
 import { useT } from '@/lib/useT';
@@ -24,16 +24,17 @@ export function DiamondDetailPage() {
     setLoading(true);
     setNotFound(false);
     (async () => {
-      const { data, error } = await supabase
-        .from('diamonds')
-        .select('*')
-        .eq('stock_id', stockId ?? '')
-        .maybeSingle();
-      if (cancelled) return;
-      if (error || !data) {
+      try {
+        const data = await fetchDiamond(stockId ?? '');
+        if (cancelled) return;
+        if (!data) {
+          setNotFound(true);
+        } else {
+          setDiamond(data);
+        }
+      } catch {
+        if (cancelled) return;
         setNotFound(true);
-      } else {
-        setDiamond(data as Diamond);
       }
       setLoading(false);
     })();

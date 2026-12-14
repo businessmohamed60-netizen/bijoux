@@ -50,7 +50,7 @@ export function Footer() {
           <ul className="space-y-3 text-sm">
             <li className="flex items-center gap-2">
               <Mail size={15} className="text-stone-500" />
-              <a href="mailto:contact@diamvero.com" className="hover:text-white transition-colors">contact@diamvero.com</a>
+              <a href="mailto:support@diamvero.com" className="hover:text-white transition-colors">support@diamvero.com</a>
             </li>
             <li className="flex items-center gap-2">
               <Phone size={15} className="text-stone-500" />

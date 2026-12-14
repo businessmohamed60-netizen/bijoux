@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { fetchDiamonds } from '@/lib/api';
 import type { Diamond } from '@/lib/types';
 
 export function useDiamonds() {
@@ -10,18 +10,16 @@ export function useDiamonds() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error: err } = await supabase
-        .from('diamonds')
-        .select('*')
-        .order('price_eur', { ascending: true });
-      if (cancelled) return;
-      if (err) {
+      try {
+        const data = await fetchDiamonds('price_eur:asc');
+        if (cancelled) return;
+        setDiamonds(data);
+        setLoading(false);
+      } catch {
+        if (cancelled) return;
         setError('Impossible de charger le catalogue. Veuillez réessayer.');
         setLoading(false);
-        return;
       }
-      setDiamonds((data ?? []) as Diamond[]);
-      setLoading(false);
     })();
     return () => {
       cancelled = true;

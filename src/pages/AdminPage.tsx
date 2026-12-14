@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Loader2, Lock, Plus, Pencil, Trash2, X, Check, LogOut } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Loader2, Lock, Plus, Pencil, Trash2, X, Check, LogOut, Gem, Clock, Ban, Wallet, Search } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { useT } from '@/lib/useT';
+import { apiGet, apiPost, ApiError } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import type { Diamond } from '@/lib/types';
 
@@ -199,19 +200,21 @@ function DiamondForm({ initial, onClose, onSaved }: { initial: Diamond | null; o
     setBusy(true);
     setError(null);
     const payload = toPayload(form);
-    const { error: err } = initial
-      ? await supabase.from('diamonds').update(payload).eq('stock_id', initial.stock_id)
-      : await supabase.from('diamonds').insert(payload);
-    if (err) {
+    try {
+      await apiPost(
+        initial ? '/api/index.php?action=update_diamond' : '/api/index.php?action=create_diamond',
+        initial ? { ...payload, stock_id_original: initial.stock_id } : payload,
+      );
+      onSaved();
+    } catch (e) {
       setError(
-        err.code === '23505'
+        e instanceof ApiError && e.code === 'duplicate'
           ? 'Cette référence (stock_id) ou ce numéro de certificat existe déjà.'
           : "Impossible d'enregistrer le diamant. Vérifiez les champs et réessayez.",
       );
       setBusy(false);
       return;
     }
-    onSaved();
   };
 
   return (
@@ -288,18 +291,39 @@ function DiamondForm({ initial, onClose, onSaved }: { initial: Diamond | null; o
   );
 }
 
+function StatCard({ icon: Icon, label, value, hint }: { icon: typeof Gem; label: string; value: string; hint?: string }) {
+  return (
+    <div className="bg-white border border-stone-200 rounded-2xl p-5">
+      <div className="flex items-center gap-2 text-stone-500 mb-3">
+        <Icon size={16} />
+        <span className="text-[11px] uppercase tracking-[0.14em]">{label}</span>
+      </div>
+      <p className="font-serif text-2xl text-stone-900">{value}</p>
+      {hint && <p className="text-[11px] text-stone-500 mt-1">{hint}</p>}
+    </div>
+  );
+}
+
 function Dashboard() {
   const { user, signOut } = useAuth();
+  const { t } = useT();
   const [diamonds, setDiamonds] = useState<Diamond[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Diamond | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<Diamond | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'available' | 'reserved' | 'sold'>('all');
+  const [sort, setSort] = useState<'created' | 'price-asc' | 'price-desc' | 'carat-desc'>('created');
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase.from('diamonds').select('*').order('created_at', { ascending: false });
-    if (!error) setDiamonds((data ?? []) as Diamond[]);
+    try {
+      const data = await apiGet<Diamond[]>('/api/index.php?action=diamonds&order=created_at:desc');
+      setDiamonds(data);
+    } catch {
+      // Le message d'erreur existant s'affiche via l'état vide.
+    }
     setLoading(false);
   };
 
@@ -309,34 +333,104 @@ function Dashboard() {
 
   const confirmDelete = async () => {
     if (!deleting) return;
-    const { error } = await supabase.from('diamonds').delete().eq('stock_id', deleting.stock_id);
-    if (!error) {
+    try {
+      await apiPost('/api/index.php?action=delete_diamond', { stock_id: deleting.stock_id });
       setDeleting(null);
       load();
+    } catch {
+      // Suppression impossible : on laisse la liste inchangée.
     }
   };
+
+  const filtered = useMemo(() => {
+    let list = diamonds;
+    if (statusFilter !== 'all') list = list.filter((d) => d.status === statusFilter);
+    const q = search.trim().toLowerCase();
+    if (q) {
+      list = list.filter((d) =>
+        [d.name, d.stock_id, d.certificate_number, d.certificate_lab, d.color, d.shape]
+          .some((v) => (v ?? '').toLowerCase().includes(q)),
+      );
+    }
+    const sorted = [...list];
+    if (sort === 'price-asc') sorted.sort((a, b) => a.price_eur - b.price_eur);
+    else if (sort === 'price-desc') sorted.sort((a, b) => b.price_eur - a.price_eur);
+    else if (sort === 'carat-desc') sorted.sort((a, b) => b.carat - a.carat);
+    return sorted;
+  }, [diamonds, search, statusFilter, sort]);
+
+  const stats = useMemo(() => {
+    const available = diamonds.filter((d) => d.status === 'available');
+    const reserved = diamonds.filter((d) => d.status === 'reserved');
+    const sold = diamonds.filter((d) => d.status === 'sold');
+    const totalValue = available.reduce((s, d) => s + d.price_eur, 0);
+    const totalCarats = diamonds.reduce((s, d) => s + d.carat, 0);
+    const avg = available.length ? Math.round(totalValue / available.length) : 0;
+    return { available: available.length, reserved: reserved.length, sold: sold.length, totalValue, totalCarats, avg };
+  }, [diamonds]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="font-serif text-3xl text-stone-900">Catalogue</h1>
-          <p className="text-xs text-stone-500 mt-1">{diamonds.length} diamants · connecté en tant que {user?.email}</p>
+          <h1 className="font-serif text-3xl text-stone-900">{t('catalog')}</h1>
+          <p className="text-xs text-stone-500 mt-1">{diamonds.length} {t('diamonds')} · {t('signedAs')} {user?.email}</p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setCreating(true)}
             className="inline-flex items-center gap-2 bg-stone-900 text-white text-xs uppercase tracking-[0.14em] rounded-full px-6 py-3 hover:bg-stone-700 transition-colors"
           >
-            <Plus size={15} /> Ajouter un diamant
+            <Plus size={15} /> {t('addDiamond')}
           </button>
           <button
             onClick={() => signOut()}
             className="inline-flex items-center gap-2 border border-stone-300 text-stone-700 text-xs uppercase tracking-[0.14em] rounded-full px-5 py-3 hover:border-stone-900 transition-colors"
           >
-            <LogOut size={14} /> Déconnexion
+            <LogOut size={14} /> {t('logout')}
           </button>
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
+        <StatCard icon={Gem} label={t('statTotal')} value={String(diamonds.length)} />
+        <StatCard icon={Check} label={t('statAvailable')} value={String(stats.available)} />
+        <StatCard icon={Clock} label={t('statReserved')} value={String(stats.reserved)} />
+        <StatCard icon={Ban} label={t('statSold')} value={String(stats.sold)} />
+        <StatCard icon={Wallet} label={t('statValue')} value={formatPrice(stats.totalValue)} hint={`${t('statAvgPrice')}: ${formatPrice(stats.avg)}`} />
+        <StatCard icon={Gem} label={t('statCarats')} value={`${stats.totalCarats.toFixed(2)} ct`} />
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-3 mb-5">
+        <div className="relative flex-1">
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('searchPlaceholder')}
+            className="w-full border border-stone-300 rounded-full pl-10 pr-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+          className="border border-stone-300 rounded-full px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400"
+        >
+          <option value="all">{t('allStatuses')}</option>
+          <option value="available">{t('statAvailable')}</option>
+          <option value="reserved">{t('statReserved')}</option>
+          <option value="sold">{t('statSold')}</option>
+        </select>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as typeof sort)}
+          className="border border-stone-300 rounded-full px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400"
+        >
+          <option value="created">{t('sortFeatured')}</option>
+          <option value="price-asc">{t('sortPriceAsc')}</option>
+          <option value="price-desc">{t('sortPriceDesc')}</option>
+          <option value="carat-desc">{t('sortCaratDesc')}</option>
+        </select>
       </div>
 
       {loading ? (
@@ -359,7 +453,7 @@ function Dashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {diamonds.map((d) => (
+                {filtered.map((d) => (
                   <tr key={d.id} className="hover:bg-stone-50/60">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
@@ -392,6 +486,9 @@ function Dashboard() {
                 ))}
               </tbody>
             </table>
+            {filtered.length === 0 && (
+              <p className="text-center text-sm text-stone-500 py-10">{t('noResultsAdmin')}</p>
+            )}
           </div>
         </div>
       )}
@@ -414,19 +511,19 @@ function Dashboard() {
       {deleting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4" onClick={() => setDeleting(null)}>
           <div className="bg-white rounded-2xl p-7 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-serif text-xl text-stone-900 mb-2">Supprimer ce diamant ?</h3>
+            <h3 className="font-serif text-xl text-stone-900 mb-2">{t('deleteDiamondQ')}</h3>
             <p className="text-sm text-stone-600 mb-6">
-              « {deleting.name} » sera retiré du catalogue. Cette action est définitive.
+              « {deleting.name} » {t('deleteText')}
             </p>
             <div className="flex justify-end gap-3">
               <button onClick={() => setDeleting(null)} className="text-sm text-stone-600 px-5 py-2.5 hover:text-stone-900">
-                Annuler
+                {t('cancel')}
               </button>
               <button
                 onClick={confirmDelete}
                 className="inline-flex items-center gap-2 bg-red-700 text-white text-sm rounded-full px-6 py-2.5 hover:bg-red-800 transition-colors"
               >
-                <Trash2 size={14} /> Supprimer
+                <Trash2 size={14} /> {t('deleteBtn')}
               </button>
             </div>
           </div>
