@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { apiGet, apiPost, ApiError } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import type { Diamond } from '@/lib/types';
+import { Shop, Upload360 } from '@/pages/AdminShop';
 
 const SHAPES = ['cushion', 'round', 'oval', 'pear', 'emerald', 'princess', 'radiant', 'marquise'];
 const COLORS = ['Colorless', 'Yellow', 'Pink', 'Blue', 'Green', 'Orange', 'Brown', 'Black', 'Purple'];
@@ -34,6 +35,7 @@ interface FormState {
   status: string;
   badge: string;
   old_price_eur: string;
+  images_360: string[];
 }
 
 const EMPTY_FORM: FormState = {
@@ -57,6 +59,7 @@ const EMPTY_FORM: FormState = {
   status: 'available',
   badge: '',
   old_price_eur: '',
+  images_360: [],
 };
 
 function toFormState(d: Diamond): FormState {
@@ -80,6 +83,7 @@ function toFormState(d: Diamond): FormState {
     description: d.description ?? '',
     status: d.status,
     badge: d.badge ?? '',
+    images_360: d.images_360 ?? [],
     old_price_eur: d.old_price_eur ? String(d.old_price_eur) : '',
   };
 }
@@ -108,6 +112,7 @@ function toPayload(f: FormState) {
     description: f.description.trim() || null,
     status: f.status,
     badge: f.badge || null,
+    images_360: f.images_360,
     old_price_eur: Math.round(Number(f.old_price_eur)) || null,
   };
 }
@@ -203,7 +208,7 @@ function DiamondForm({ initial, copy, onClose, onSaved }: { initial: Diamond | n
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof FormState) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: Exclude<keyof FormState, 'images_360'>) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -290,6 +295,8 @@ function DiamondForm({ initial, copy, onClose, onSaved }: { initial: Diamond | n
             <Input label="Ancien prix barré (€), pour une remise" value={form.old_price_eur} onChange={set('old_price_eur')} type="number" />
           </div>
 
+          <Upload360 frames={form.images_360} onChange={(images_360) => setForm((f) => ({ ...f, images_360 }))} />
+
           {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{error}</p>}
 
           <div className="flex justify-end gap-3 pt-2">
@@ -330,7 +337,7 @@ function exportCsv(list: Diamond[]) {
 
 function Dashboard() {
   const { user, signOut } = useAuth();
-  const [tab, setTab] = useState<'overview' | 'stones'>('overview');
+  const [tab, setTab] = useState<'overview' | 'stones' | 'orders' | 'clients'>('overview');
   const [diamonds, setDiamonds] = useState<Diamond[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -369,6 +376,17 @@ function Dashboard() {
       }
     });
 
+  const [percent, setPercent] = useState('10');
+  const discount = (pct: number) => {
+    if (pct < 0 || pct > 90) return setError('La remise doit être comprise entre 1 et 90 %.');
+    run(async () => {
+      for (const d of chosen) {
+        const base = d.old_price_eur || d.price_eur;
+        await apiPost('/api/index.php?action=update_diamond', { ...toPayload(toFormState(d)), price_eur: Math.round(base * (1 - pct / 100)), old_price_eur: pct ? base : null, stock_id_original: d.stock_id });
+      }
+    });
+  };
+
   const remove = () => {
     const list = toDelete;
     setToDelete([]);
@@ -396,7 +414,7 @@ function Dashboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-[230px_1fr] gap-6">
       <aside className="bg-stone-900 text-white rounded-3xl p-4 flex lg:flex-col gap-2 flex-wrap lg:self-start lg:sticky lg:top-24">
         <p className="font-serif text-2xl px-3 py-2 lg:mb-4 flex items-center gap-2"><Gem size={18} /> Atelier</p>
-        {([['overview', 'Vue d’ensemble'], ['stones', 'Diamants']] as const).map(([id, label]) => (
+        {([['overview', 'Vue d’ensemble'], ['stones', 'Diamants'], ['orders', 'Commandes'], ['clients', 'Clients']] as const).map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)} className={`text-left text-sm rounded-xl px-3 py-2.5 ${tab === id ? 'bg-white text-stone-900' : 'hover:bg-white/10'}`}>{label}</button>
         ))}
         <button onClick={() => signOut()} className="text-left text-sm rounded-xl px-3 py-2.5 hover:bg-white/10 flex items-center gap-2 lg:mt-8"><LogOut size={14} /> Se déconnecter</button>
@@ -405,7 +423,7 @@ function Dashboard() {
 
       <div className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-serif text-3xl text-stone-900">{tab === 'overview' ? 'Vue d’ensemble' : 'Diamants'}</h1>
+          <h1 className="font-serif text-3xl text-stone-900">{{ overview: 'Vue d’ensemble', stones: 'Diamants', orders: 'Commandes', clients: 'Clients' }[tab]}</h1>
           <div className="flex gap-2">
             <button onClick={() => exportCsv(filtered)} className={`${ctl} inline-flex items-center gap-2`}><Download size={15} /> Exporter CSV</button>
             <button onClick={() => setForm({ initial: null })} className="inline-flex items-center gap-2 bg-emerald-900 text-white text-sm rounded-xl px-4 py-2 hover:bg-emerald-800"><Plus size={15} /> Ajouter un diamant</button>
@@ -415,6 +433,8 @@ function Dashboard() {
 
         {loading ? (
           <Loader2 className="animate-spin text-stone-400 mx-auto my-20" size={28} />
+        ) : tab === 'orders' || tab === 'clients' ? (
+          <Shop view={tab} onStockChange={load} />
         ) : tab === 'overview' ? (
           <>
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
@@ -457,6 +477,9 @@ function Dashboard() {
               <div className="flex flex-wrap items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm">
                 <span className="mr-auto">{chosen.length} sélectionné(s)</span>
                 {STATUSES.map((s) => <button key={s} onClick={() => changeStatus(chosen, s)} className={ctl}>Marquer « {STATUS_LABEL[s]} »</button>)}
+                <input type="number" min="1" max="90" aria-label="Remise en %" value={percent} onChange={(e) => setPercent(e.target.value)} className={`${ctl} w-20`} />
+                <button onClick={() => Number(percent) > 0 && discount(Number(percent))} className={ctl}>Appliquer la remise (%)</button>
+                <button onClick={() => discount(0)} className={ctl}>Retirer la promo</button>
                 <button onClick={() => setToDelete(chosen)} className={`${ctl} text-red-700`}>Supprimer</button>
               </div>
             )}

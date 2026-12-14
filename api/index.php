@@ -18,7 +18,7 @@ $action = isset($_GET['action']) ? $_GET['action'] : '';
 $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body)) $body = [];
 
-$PUBLIC_ACTIONS = ['diamonds', 'diamond', 'login', 'me', 'signup'];
+$PUBLIC_ACTIONS = ['diamonds', 'diamond', 'login', 'me', 'signup', 'create_order'];
 
 try {
     if ($action !== 'signup' && !in_array($action, $PUBLIC_ACTIONS, true)) {
@@ -110,6 +110,7 @@ try {
                 [$p['stock_id'], $p['name'], $p['shape'], $p['carat'], $p['color'], $p['overtone'], $p['intensity'], $p['clarity'], $p['cut'], $p['polish'], $p['symmetry'], $p['fluorescence'], $p['certificate_lab'], $p['certificate_number'], $p['measurements'], $p['origin'], $p['price_eur'], $p['image_url'], $p['image_url_2'], $p['description'], $p['status']]
             );
             execute('UPDATE diamonds SET badge=?, old_price_eur=? WHERE stock_id=?', [$p['badge'], $p['old_price_eur'], $p['stock_id']]);
+            if (isset($body['images_360']) && is_array($body['images_360'])) execute('UPDATE diamonds SET images_360=? WHERE stock_id=?', [json_encode(array_slice($body['images_360'], 0, 72)), $p['stock_id']]);
             json_response(['ok' => true], 201);
             break;
 
@@ -123,6 +124,7 @@ try {
                 [$p['stock_id'], $p['name'], $p['shape'], $p['carat'], $p['color'], $p['overtone'], $p['intensity'], $p['clarity'], $p['cut'], $p['polish'], $p['symmetry'], $p['fluorescence'], $p['certificate_lab'], $p['certificate_number'], $p['measurements'], $p['origin'], $p['price_eur'], $p['image_url'], $p['image_url_2'], $p['description'], $p['status'], $stockId]
             );
             execute('UPDATE diamonds SET badge=?, old_price_eur=? WHERE stock_id=?', [$p['badge'], $p['old_price_eur'], $p['stock_id']]);
+            if (isset($body['images_360']) && is_array($body['images_360'])) execute('UPDATE diamonds SET images_360=? WHERE stock_id=?', [json_encode(array_slice($body['images_360'], 0, 72)), $p['stock_id']]);
             json_response(['ok' => true]);
             break;
 
@@ -135,7 +137,7 @@ try {
             break;
 
         default:
-            json_response(['error' => 'unknown_action'], 404);
+            require __DIR__ . '/shop.php';
     }
 } catch (mysqli_sql_exception $e) {
     if ((int)$e->getCode() === 1062) {
@@ -150,6 +152,7 @@ function cast_diamond_row(array $row): array {
     $row['carat'] = (float)$row['carat'];
     $row['price_eur'] = (int)$row['price_eur'];
     if (isset($row['old_price_eur'])) $row['old_price_eur'] = (int)$row['old_price_eur'];
+    $row['images_360'] = json_decode($row['images_360'] ?? '[]', true) ?: [];
     return $row;
 }
 

@@ -64,7 +64,7 @@ export function DiamondDetailPage() {
   }
 
   const images = [diamond.image_url, diamond.image_url_2].filter(Boolean) as string[];
-  const viewerImages = images.length > 1 ? [...images, ...images] : images.length === 1 ? [images[0], images[0], images[0], images[0]] : [];
+  const viewerImages = (diamond.images_360?.length ?? 0) >= 8 ? diamond.images_360! : images.length > 1 ? [...images, ...images] : images.length === 1 ? [images[0], images[0], images[0], images[0]] : [];
   const displayName = lang === 'en' && diamond.name_en ? diamond.name_en : diamond.name;
   const displayDesc = lang === 'en' && diamond.description_en ? diamond.description_en : diamond.description;
   const specs: [string, string][] = [

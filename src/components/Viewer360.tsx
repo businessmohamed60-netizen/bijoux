@@ -38,6 +38,8 @@ export function Viewer360({ images, alt }: { images: string[]; alt: string }) {
   const highlight = (Math.cos((angle * Math.PI) / 180) * 35 + 35).toFixed(1); // position du reflet %
   const scale = 1 + Math.sin((angle * Math.PI) / 180) * 0.015;
 
+  const real = frames >= 8; // vraies photos : aucun effet simulé
+
   const onPointerDown = (e: React.PointerEvent) => {
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     dragRef.current = { startX: e.clientX, startAngle: angle };
@@ -71,16 +73,16 @@ export function Viewer360({ images, alt }: { images: string[]; alt: string }) {
             alt={alt}
             draggable={false}
             className="absolute inset-0 w-full h-full object-cover will-change-transform"
-            style={{ transform: `scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)` }}
+            style={real ? undefined : { transform: `scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)` }}
           />
           {/* Reflet lumineux qui parcourt la pierre */}
-          <div
+          {!real && <div
             className="absolute inset-0 pointer-events-none"
             style={{
               background: `linear-gradient(${(angle % 180).toFixed(0)}deg, rgba(255,255,255,0) ${Math.max(0, parseFloat(highlight) - 18)}%, rgba(255,255,255,0.28) ${highlight}%, rgba(255,255,255,0) ${Math.min(100, parseFloat(highlight) + 18)}%)`,
               mixBlendMode: 'overlay',
             }}
-          />
+          />}
           <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_60px_rgba(0,0,0,0.12)]" />
         </div>
       )}
