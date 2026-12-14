@@ -5,6 +5,7 @@ import { LangProvider } from '@/lib/i18n';
 import { Seo } from '@/components/Seo';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { InstallApp } from '@/components/InstallApp';
 import { CartDrawer } from '@/components/CartDrawer';
 import { HomePage } from '@/pages/HomePage';
 import { CollectionPage } from '@/pages/CollectionPage';
@@ -45,6 +46,7 @@ export default function App() {
             </main>
             <Footer />
             <CartDrawer />
+            <InstallApp />
           </div>
           </CartProvider>
         </AuthProvider>

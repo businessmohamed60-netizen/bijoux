@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Instagram, Facebook, Youtube } from 'lucide-react';
+import { InstallLink } from '@/components/InstallApp';
 import { useT } from '@/lib/useT';
 
 export function Footer() {
@@ -9,10 +10,7 @@ export function Footer() {
     <footer className="bg-stone-900 text-stone-300 mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
         <div>
-          <p className="font-serif text-xl tracking-[0.22em] text-white uppercase mb-1">
-            DIAM'VERO
-          </p>
-          <p className="text-[9px] tracking-[0.28em] text-[#d7b56d] uppercase mb-4">Fine Jewelry</p>
+          <img src="/logo-diamvero.webp" alt="DIAM'VERO Fine Jewelry" width={640} height={330} loading="lazy" className="w-52 h-auto rounded-md mb-4" />
           <p className="text-sm leading-relaxed text-stone-400">{t('footerTagline')}</p>
         </div>
 
@@ -40,6 +38,7 @@ export function Footer() {
             <li><Link to="/journal" className="hover:text-white transition-colors">{t('fJournal')}</Link></li>
             <li><Link to="/faq" className="hover:text-white transition-colors">{t('fFaq')}</Link></li>
             <li><Link to="/contact" className="hover:text-white transition-colors">{t('fContact')}</Link></li>
+            <li><InstallLink className="text-[#d7b56d] hover:text-white transition-colors" /></li>
           </ul>
         </div>
 

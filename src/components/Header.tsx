@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X, ShoppingBag, Search, Gem } from 'lucide-react';
+import { Menu, X, ShoppingBag, Search } from 'lucide-react';
 import { useCart } from '@/lib/cart';
+import { InstallLink } from '@/components/InstallApp';
 import { useT } from '@/lib/useT';
 import { useLang } from '@/lib/i18n';
 
@@ -51,18 +52,8 @@ export function Header() {
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
-          <Link to="/" className="flex items-center gap-3 lg:flex-none group">
-            <span className="w-10 h-10 border border-[#d7b56d] text-[#e6ca8b] hidden min-[400px]:flex items-center justify-center rotate-45 group-hover:bg-[#d7b56d]/10 transition-colors">
-              <Gem size={20} strokeWidth={1.3} className="-rotate-45" />
-            </span>
-            <span className="leading-none">
-              <span className="block font-serif text-[19px] sm:text-[23px] tracking-[0.18em] text-white uppercase">
-                DIAM'VERO
-              </span>
-              <span className="block mt-1 text-[7px] sm:text-[8px] tracking-[0.3em] text-[#d7b56d] uppercase">
-                Fine Jewelry
-              </span>
-            </span>
+          <Link to="/" className="flex items-center shrink-0">
+            <img src="/logo-diamvero.webp" alt="DIAM'VERO Fine Jewelry" width={640} height={330} className="h-[52px] sm:h-[66px] w-auto rounded-md" />
           </Link>
 
           <nav className="hidden xl:flex items-center gap-7 mx-auto">
@@ -121,6 +112,7 @@ export function Header() {
             >
               {t('navContact')}
             </Link>
+            <InstallLink onClick={() => setMobileOpen(false)} className="block py-2.5 text-sm uppercase tracking-[0.14em] text-[#d7b56d]" />
             <Link
               to="/admin"
               onClick={() => setMobileOpen(false)}

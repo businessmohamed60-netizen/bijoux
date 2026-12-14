@@ -3,6 +3,7 @@ import { useScrollLock } from '@/lib/useScrollLock';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Gem, Truck, RotateCcw, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { DiamondCard } from '@/components/DiamondCard';
+import { SmartAdvisor } from '@/components/SmartAdvisor';
 import { Newsletter } from '@/components/Newsletter';
 import { useDiamonds } from '@/lib/useDiamonds';
 import { useT } from '@/lib/useT';
@@ -288,6 +289,8 @@ export function CreateJewelryPage() {
           className="w-full h-72 md:h-[420px] object-cover"
         />
       </section>
+
+      <SmartAdvisor diamonds={diamonds} />
 
       {/* Filter bar */}
       <div className="sticky top-[77px] z-30 bg-white/95 backdrop-blur border-b border-stone-200">

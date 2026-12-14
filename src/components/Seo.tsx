@@ -113,7 +113,7 @@ function structured(path: string, title: string, lang: Lang) {
         '@id': origin + '/#organization',
         name: SITE,
         url: origin + '/',
-        logo: origin + '/bijoux-diamvero.webp',
+        logo: origin + '/android-chrome-512x512.png',
         description: PAGES['/'][lang][1],
         areaServed: 'Worldwide',
       },
