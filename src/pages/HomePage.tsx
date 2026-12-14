@@ -5,8 +5,8 @@ import { DiamondCard } from '@/components/DiamondCard';
 import { useDiamonds } from '@/lib/useDiamonds';
 import { useT } from '@/lib/useT';
 
-const HERO_IMG = 'https://images.pexels.com/photos/28146843/pexels-photo-28146843.jpeg?auto=compress&cs=tinysrgb&w=1800';
-const JEWELER_IMG = '/1797095355002.png';
+const HERO_IMG = '/bijoux-diamvero.webp';
+const JEWELER_IMG = '/diamant-diamvero.webp';
 
 const TRUST = [
   { icon: Award, titleKey: 'trustCert', textKey: 'trustCertText' },
@@ -44,35 +44,49 @@ export function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative">
-        <div className="absolute inset-0">
-          <img src={HERO_IMG} alt="" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-[#071b12]/65" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071b12]/80 via-[#071b12]/35 to-transparent" />
-        </div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-28 md:py-40 text-center">
-          <p className="text-[#e6ca8b] text-[12px] uppercase tracking-[0.3em] mb-5">
-            {t('heroKicker')}
-          </p>
-          <h1 className="font-serif text-4xl md:text-6xl text-white leading-tight max-w-3xl mx-auto">
-            {t('heroTitle')}
-          </h1>
-          <p className="mt-6 text-stone-200 max-w-xl mx-auto leading-relaxed">
-            {t('heroText')}
-          </p>
-          <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              to="/collection"
-              className="inline-block bg-[#d7b56d] text-[#12261c] text-sm uppercase tracking-[0.16em] rounded-full px-9 py-4 hover:bg-[#ecd39b] transition-colors"
-            >
-              {t('heroCta1')}
-            </Link>
-            <Link
-              to="/creer-votre-bijou"
-              className="inline-block border border-[#e6ca8b]/70 text-white text-sm uppercase tracking-[0.16em] rounded-full px-9 py-4 hover:bg-[#d7b56d] hover:text-[#12261c] transition-colors"
-            >
-              Créer votre bijou
-            </Link>
+      <section className="relative overflow-hidden bg-[#071b12]">
+        <div className="absolute -top-32 -right-24 w-96 h-96 rounded-full bg-[#d7b56d]/15 blur-3xl" />
+        <div className="absolute -bottom-40 left-1/3 w-[28rem] h-[28rem] rounded-full bg-[#1e5a43]/30 blur-3xl" />
+        <div className="relative max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[0.82fr_1.18fr] min-h-[680px] lg:min-h-[760px]">
+          <div className="relative z-10 flex items-center px-6 sm:px-10 lg:px-16 xl:px-24 py-20 lg:py-28">
+            <div className="max-w-xl">
+              <div className="inline-flex items-center gap-3 border border-[#d7b56d]/45 rounded-full px-4 py-2 mb-7 bg-[#0b2519]/70 backdrop-blur-sm">
+                <span className="w-2 h-2 rounded-full bg-[#d7b56d] shadow-[0_0_12px_#d7b56d]" />
+                <span className="text-[#e6ca8b] text-[10px] uppercase tracking-[0.24em]">{t('bestLabGrown')}</span>
+              </div>
+              <p className="text-[#d7b56d] text-[11px] uppercase tracking-[0.3em] mb-5">{t('heroKicker')}</p>
+              <h1 className="font-serif text-[3.25rem] sm:text-6xl xl:text-7xl text-white leading-[0.98] tracking-[-0.02em]">
+                {t('heroTitle')}
+              </h1>
+              <p className="mt-7 text-stone-300 max-w-lg leading-relaxed text-sm sm:text-base">{t('heroText')}</p>
+              <div className="mt-9 flex flex-col sm:flex-row gap-3">
+                <Link
+                  to="/collection"
+                  className="group inline-flex items-center justify-center gap-3 bg-[#d7b56d] text-[#12261c] text-xs uppercase tracking-[0.16em] rounded-full px-7 py-4 hover:bg-[#ecd39b] transition-all hover:-translate-y-0.5"
+                >
+                  {t('heroCta1')} <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+                </Link>
+                <Link
+                  to="/creer-votre-bijou"
+                  className="inline-flex items-center justify-center border border-[#e6ca8b]/60 text-white text-xs uppercase tracking-[0.16em] rounded-full px-7 py-4 hover:bg-white hover:text-[#12261c] transition-all"
+                >
+                  {t('heroCta2')}
+                </Link>
+              </div>
+              <div className="mt-12 flex items-center gap-8 text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                <span className="flex items-center gap-2"><Gem size={15} className="text-[#d7b56d]" /> {t('heroDetail1')}</span>
+                <span className="hidden sm:flex items-center gap-2"><Award size={15} className="text-[#d7b56d]" /> {t('heroDetail2')}</span>
+              </div>
+            </div>
+          </div>
+          <div className="relative min-h-[420px] lg:min-h-0 overflow-hidden">
+            <img src={HERO_IMG} alt="DIAM’VERO Fine Jewelry" className="absolute inset-0 w-full h-full object-cover object-center lg:object-[58%_center]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#071b12] via-[#071b12]/10 to-transparent lg:via-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071b12]/55 via-transparent to-[#071b12]/10" />
+            <div className="absolute bottom-7 right-6 sm:right-10 border border-white/25 bg-[#071b12]/45 backdrop-blur-md px-5 py-4 text-right">
+              <p className="font-serif text-xl text-white">DIAM’VERO</p>
+              <p className="text-[9px] tracking-[0.3em] text-[#e6ca8b] uppercase mt-1">Fine Jewelry · Milano</p>
+            </div>
           </div>
         </div>
       </section>

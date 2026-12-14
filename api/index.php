@@ -109,6 +109,7 @@ try {
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$p['stock_id'], $p['name'], $p['shape'], $p['carat'], $p['color'], $p['overtone'], $p['intensity'], $p['clarity'], $p['cut'], $p['polish'], $p['symmetry'], $p['fluorescence'], $p['certificate_lab'], $p['certificate_number'], $p['measurements'], $p['origin'], $p['price_eur'], $p['image_url'], $p['image_url_2'], $p['description'], $p['status']]
             );
+            execute('UPDATE diamonds SET badge=?, old_price_eur=? WHERE stock_id=?', [$p['badge'], $p['old_price_eur'], $p['stock_id']]);
             json_response(['ok' => true], 201);
             break;
 
@@ -121,6 +122,7 @@ try {
                 'UPDATE diamonds SET stock_id=?, name=?, shape=?, carat=?, color=?, overtone=?, intensity=?, clarity=?, cut=?, polish=?, symmetry=?, fluorescence=?, certificate_lab=?, certificate_number=?, measurements=?, origin=?, price_eur=?, image_url=?, image_url_2=?, description=?, status=? WHERE stock_id=?',
                 [$p['stock_id'], $p['name'], $p['shape'], $p['carat'], $p['color'], $p['overtone'], $p['intensity'], $p['clarity'], $p['cut'], $p['polish'], $p['symmetry'], $p['fluorescence'], $p['certificate_lab'], $p['certificate_number'], $p['measurements'], $p['origin'], $p['price_eur'], $p['image_url'], $p['image_url_2'], $p['description'], $p['status'], $stockId]
             );
+            execute('UPDATE diamonds SET badge=?, old_price_eur=? WHERE stock_id=?', [$p['badge'], $p['old_price_eur'], $p['stock_id']]);
             json_response(['ok' => true]);
             break;
 
@@ -147,6 +149,7 @@ function cast_diamond_row(array $row): array {
     $row['id'] = (int)$row['id'];
     $row['carat'] = (float)$row['carat'];
     $row['price_eur'] = (int)$row['price_eur'];
+    if (isset($row['old_price_eur'])) $row['old_price_eur'] = (int)$row['old_price_eur'];
     return $row;
 }
 
@@ -236,7 +239,12 @@ function validate_diamond_payload(array $body): array {
         if (mb_strlen($v) > $max) json_response(['error' => 'field_too_long', 'field' => $k], 400);
         return $v;
     };
+    $badge = $str('badge', 16);
+    if ($badge !== null && !in_array($badge, ['bestseller', 'new', 'last'], true)) $badge = null;
+    $old = (int)($body['old_price_eur'] ?? 0);
     return [
+        'badge' => $badge,
+        'old_price_eur' => ($old > $price && $old <= 10000000) ? $old : null,
         'stock_id' => mb_substr((string)$body['stock_id'], 0, 64),
         'name' => mb_substr((string)$body['name'], 0, 255),
         'shape' => mb_substr((string)$body['shape'], 0, 32),

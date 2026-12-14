@@ -42,6 +42,11 @@ export function DiamondCard({ diamond }: { diamond: Diamond }) {
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
         />
+        {diamond.badge && (
+          <span className="absolute top-3 right-3 bg-emerald-900 text-white text-xs px-3 py-1 rounded-full">
+            {(lang === 'en' ? { bestseller: 'Best seller', new: 'New', last: 'Last pieces' } : { bestseller: 'Best-seller', new: 'Nouveauté', last: 'Fin de stock' })[diamond.badge as 'new']}
+          </span>
+        )}
         {sold && (
           <span className="absolute top-3 left-3 bg-stone-900/85 text-white text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full">
             {diamond.status === 'sold' ? t('sold') : t('reserved')}
@@ -55,7 +60,10 @@ export function DiamondCard({ diamond }: { diamond: Diamond }) {
         <p className="mt-1.5 text-stone-900 text-sm leading-snug line-clamp-2">{name}</p>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-stone-700 text-sm">{formatCarat(diamond.carat)}</span>
-          <span className="font-medium text-stone-900">{formatPrice(diamond.price_eur)}</span>
+          <span className="font-medium text-stone-900">
+            {(diamond.old_price_eur ?? 0) > diamond.price_eur && <s className="mr-2 text-xs font-normal text-stone-400">{formatPrice(diamond.old_price_eur!)}</s>}
+            {formatPrice(diamond.price_eur)}
+          </span>
         </div>
       </div>
     </Link>

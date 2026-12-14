@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Loader2, Lock, Plus, Pencil, Trash2, X, Check, LogOut, Gem, Clock, Ban, Wallet, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Loader2, Lock, Plus, Pencil, Trash2, X, Check, LogOut, Gem, Copy, Download } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { useT } from '@/lib/useT';
 import { apiGet, apiPost, ApiError } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import type { Diamond } from '@/lib/types';
@@ -12,6 +11,7 @@ const INTENSITIES = ['Colorless', 'Fancy Light', 'Fancy', 'Fancy Intense', 'Fanc
 const CLARITIES = ['FL', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2'];
 const CUTS = ['Excellent', 'Very Good'];
 const STATUSES = ['available', 'reserved', 'sold'];
+const BADGE_LABEL: Record<string, string> = { '': 'Aucun', bestseller: 'Best-seller', new: 'Nouveauté', last: 'Fin de stock' };
 
 interface FormState {
   stock_id: string;
@@ -32,6 +32,8 @@ interface FormState {
   image_url_2: string;
   description: string;
   status: string;
+  badge: string;
+  old_price_eur: string;
 }
 
 const EMPTY_FORM: FormState = {
@@ -53,6 +55,8 @@ const EMPTY_FORM: FormState = {
   image_url_2: '',
   description: '',
   status: 'available',
+  badge: '',
+  old_price_eur: '',
 };
 
 function toFormState(d: Diamond): FormState {
@@ -75,6 +79,8 @@ function toFormState(d: Diamond): FormState {
     image_url_2: d.image_url_2 ?? '',
     description: d.description ?? '',
     status: d.status,
+    badge: d.badge ?? '',
+    old_price_eur: d.old_price_eur ? String(d.old_price_eur) : '',
   };
 }
 
@@ -101,17 +107,19 @@ function toPayload(f: FormState) {
     image_url_2: f.image_url_2.trim() || null,
     description: f.description.trim() || null,
     status: f.status,
+    badge: f.badge || null,
+    old_price_eur: Math.round(Number(f.old_price_eur)) || null,
   };
 }
 
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: string[] }) {
   return (
     <div>
-      <label className="text-[11px] uppercase tracking-[0.14em] text-stone-500 block mb-1.5">{label}</label>
+      <label className="text-sm text-stone-600 block mb-1.5">{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full border border-stone-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400"
+        className="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
       >
         {options.map((o) => (
           <option key={o} value={o}>{o}</option>
@@ -124,7 +132,7 @@ function Select({ label, value, onChange, options }: { label: string; value: str
 function Input({ label, value, onChange, type = 'text', required = false, placeholder = '' }: { label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean; placeholder?: string }) {
   return (
     <div>
-      <label className="text-[11px] uppercase tracking-[0.14em] text-stone-500 block mb-1.5">{label}</label>
+      <label className="text-sm text-stone-600 block mb-1.5">{label}</label>
       <input
         type={type}
         value={value}
@@ -132,7 +140,7 @@ function Input({ label, value, onChange, type = 'text', required = false, placeh
         placeholder={placeholder}
         step={type === 'number' ? 'any' : undefined}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full border border-stone-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400"
+        className="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
       />
     </div>
   );
@@ -189,8 +197,10 @@ function LoginForm() {
   );
 }
 
-function DiamondForm({ initial, onClose, onSaved }: { initial: Diamond | null; onClose: () => void; onSaved: () => void }) {
-  const [form, setForm] = useState<FormState>(initial ? toFormState(initial) : EMPTY_FORM);
+function DiamondForm({ initial, copy, onClose, onSaved }: { initial: Diamond | null; copy?: Diamond; onClose: () => void; onSaved: () => void }) {
+  const [form, setForm] = useState<FormState>(
+    initial ? toFormState(initial) : copy ? { ...toFormState(copy), stock_id: `${copy.stock_id}-COPIE`, certificate_number: '' } : EMPTY_FORM,
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof FormState) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -261,13 +271,23 @@ function DiamondForm({ initial, onClose, onSaved }: { initial: Diamond | null; o
           </div>
 
           <div>
-            <label className="text-[11px] uppercase tracking-[0.14em] text-stone-500 block mb-1.5">Description</label>
+            <label className="text-sm text-stone-600 block mb-1.5">Description</label>
             <textarea
               value={form.description}
               onChange={(e) => set('description')(e.target.value)}
               rows={3}
-              className="w-full border border-stone-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400"
+              className="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
             />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-emerald-50 rounded-2xl p-4">
+            <div>
+              <label className="text-sm text-stone-600 block mb-1.5">Badge affiché en boutique</label>
+              <select value={form.badge} onChange={(e) => set('badge')(e.target.value)} className="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+                {Object.entries(BADGE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </div>
+            <Input label="Ancien prix barré (€), pour une remise" value={form.old_price_eur} onChange={set('old_price_eur')} type="number" />
           </div>
 
           {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{error}</p>}
@@ -291,240 +311,204 @@ function DiamondForm({ initial, onClose, onSaved }: { initial: Diamond | null; o
   );
 }
 
-function StatCard({ icon: Icon, label, value, hint }: { icon: typeof Gem; label: string; value: string; hint?: string }) {
-  return (
-    <div className="bg-white border border-stone-200 rounded-2xl p-5">
-      <div className="flex items-center gap-2 text-stone-500 mb-3">
-        <Icon size={16} />
-        <span className="text-[11px] uppercase tracking-[0.14em]">{label}</span>
-      </div>
-      <p className="font-serif text-2xl text-stone-900">{value}</p>
-      {hint && <p className="text-[11px] text-stone-500 mt-1">{hint}</p>}
-    </div>
-  );
+const STATUS_LABEL: Record<string, string> = { available: 'Disponible', reserved: 'Réservé', sold: 'Vendu' };
+const STATUS_STYLE: Record<string, string> = { available: 'bg-emerald-100 text-emerald-800', reserved: 'bg-amber-100 text-amber-800', sold: 'bg-stone-200 text-stone-600' };
+const card = 'bg-white border border-stone-200 rounded-2xl';
+const ctl = 'border border-stone-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700';
+
+function exportCsv(list: Diamond[]) {
+  const cols = ['stock_id', 'name', 'shape', 'carat', 'color', 'clarity', 'certificate_number', 'price_eur', 'old_price_eur', 'badge', 'status'] as const;
+  const cell = (v: unknown) => `"${String(v ?? '').replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
+  const csv = [cols.join(';'), ...list.map((d) => cols.map((c) => cell(d[c])).join(';'))].join('\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'catalogue-diamvero.csv';
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 function Dashboard() {
   const { user, signOut } = useAuth();
-  const { t } = useT();
+  const [tab, setTab] = useState<'overview' | 'stones'>('overview');
   const [diamonds, setDiamonds] = useState<Diamond[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState<Diamond | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [deleting, setDeleting] = useState<Diamond | null>(null);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState<{ initial: Diamond | null; copy?: Diamond } | null>(null);
+  const [toDelete, setToDelete] = useState<Diamond[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'available' | 'reserved' | 'sold'>('all');
-  const [sort, setSort] = useState<'created' | 'price-asc' | 'price-desc' | 'carat-desc'>('created');
+  const [status, setStatus] = useState('all');
+  const [sort, setSort] = useState('recent');
 
   const load = async () => {
-    setLoading(true);
     try {
-      const data = await apiGet<Diamond[]>('/api/index.php?action=diamonds&order=created_at:desc');
-      setDiamonds(data);
+      setDiamonds(await apiGet<Diamond[]>('/api/index.php?action=diamonds&order=created_at:desc'));
     } catch {
-      // Le message d'erreur existant s'affiche via l'état vide.
+      setError('Impossible de charger le catalogue. Actualisez la page.');
     }
     setLoading(false);
   };
+  useEffect(() => { load(); }, []);
 
-  useEffect(() => {
-    load();
-  }, []);
-
-  const confirmDelete = async () => {
-    if (!deleting) return;
+  const run = async (jobs: () => Promise<void>) => {
+    setError('');
     try {
-      await apiPost('/api/index.php?action=delete_diamond', { stock_id: deleting.stock_id });
-      setDeleting(null);
-      load();
+      await jobs();
+      setSelected([]);
     } catch {
-      // Suppression impossible : on laisse la liste inchangée.
+      setError('Une action a échoué. Vérifiez la liste puis réessayez.');
     }
+    await load();
   };
 
-  const filtered = useMemo(() => {
-    let list = diamonds;
-    if (statusFilter !== 'all') list = list.filter((d) => d.status === statusFilter);
-    const q = search.trim().toLowerCase();
-    if (q) {
-      list = list.filter((d) =>
-        [d.name, d.stock_id, d.certificate_number, d.certificate_lab, d.color, d.shape]
-          .some((v) => (v ?? '').toLowerCase().includes(q)),
-      );
-    }
-    const sorted = [...list];
-    if (sort === 'price-asc') sorted.sort((a, b) => a.price_eur - b.price_eur);
-    else if (sort === 'price-desc') sorted.sort((a, b) => b.price_eur - a.price_eur);
-    else if (sort === 'carat-desc') sorted.sort((a, b) => b.carat - a.carat);
-    return sorted;
-  }, [diamonds, search, statusFilter, sort]);
+  const changeStatus = (list: Diamond[], next: string) =>
+    run(async () => {
+      for (const d of list) {
+        await apiPost('/api/index.php?action=update_diamond', { ...toPayload({ ...toFormState(d), status: next }), stock_id_original: d.stock_id });
+      }
+    });
 
-  const stats = useMemo(() => {
-    const available = diamonds.filter((d) => d.status === 'available');
-    const reserved = diamonds.filter((d) => d.status === 'reserved');
-    const sold = diamonds.filter((d) => d.status === 'sold');
-    const totalValue = available.reduce((s, d) => s + d.price_eur, 0);
-    const totalCarats = diamonds.reduce((s, d) => s + d.carat, 0);
-    const avg = available.length ? Math.round(totalValue / available.length) : 0;
-    return { available: available.length, reserved: reserved.length, sold: sold.length, totalValue, totalCarats, avg };
-  }, [diamonds]);
+  const remove = () => {
+    const list = toDelete;
+    setToDelete([]);
+    run(async () => {
+      for (const d of list) await apiPost('/api/index.php?action=delete_diamond', { stock_id: d.stock_id });
+    });
+  };
+
+  const q = search.trim().toLowerCase();
+  const filtered = diamonds
+    .filter((d) => status === 'all' || d.status === status)
+    .filter((d) => [d.name, d.stock_id, d.certificate_number, d.color, d.shape].join(' ').toLowerCase().includes(q));
+  if (sort === 'price-asc') filtered.sort((a, b) => a.price_eur - b.price_eur);
+  if (sort === 'price-desc') filtered.sort((a, b) => b.price_eur - a.price_eur);
+  const chosen = diamonds.filter((d) => selected.includes(d.stock_id));
+  const available = diamonds.filter((d) => d.status === 'available');
+  const stats = [
+    ['Pierres au catalogue', diamonds.length],
+    ['Disponibles', available.length],
+    ['Valeur disponible', formatPrice(available.reduce((s, d) => s + d.price_eur, 0))],
+    ['En promotion', diamonds.filter((d) => (d.old_price_eur ?? 0) > d.price_eur).length],
+  ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="font-serif text-3xl text-stone-900">{t('catalog')}</h1>
-          <p className="text-xs text-stone-500 mt-1">{diamonds.length} {t('diamonds')} · {t('signedAs')} {user?.email}</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-2 bg-stone-900 text-white text-xs uppercase tracking-[0.14em] rounded-full px-6 py-3 hover:bg-stone-700 transition-colors"
-          >
-            <Plus size={15} /> {t('addDiamond')}
-          </button>
-          <button
-            onClick={() => signOut()}
-            className="inline-flex items-center gap-2 border border-stone-300 text-stone-700 text-xs uppercase tracking-[0.14em] rounded-full px-5 py-3 hover:border-stone-900 transition-colors"
-          >
-            <LogOut size={14} /> {t('logout')}
-          </button>
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-[230px_1fr] gap-6">
+      <aside className="bg-stone-900 text-white rounded-3xl p-4 flex lg:flex-col gap-2 flex-wrap lg:self-start lg:sticky lg:top-24">
+        <p className="font-serif text-2xl px-3 py-2 lg:mb-4 flex items-center gap-2"><Gem size={18} /> Atelier</p>
+        {([['overview', 'Vue d’ensemble'], ['stones', 'Diamants']] as const).map(([id, label]) => (
+          <button key={id} onClick={() => setTab(id)} className={`text-left text-sm rounded-xl px-3 py-2.5 ${tab === id ? 'bg-white text-stone-900' : 'hover:bg-white/10'}`}>{label}</button>
+        ))}
+        <button onClick={() => signOut()} className="text-left text-sm rounded-xl px-3 py-2.5 hover:bg-white/10 flex items-center gap-2 lg:mt-8"><LogOut size={14} /> Se déconnecter</button>
+        <p className="hidden lg:block text-xs text-white/60 px-3 break-all">{user?.email}</p>
+      </aside>
 
-      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
-        <StatCard icon={Gem} label={t('statTotal')} value={String(diamonds.length)} />
-        <StatCard icon={Check} label={t('statAvailable')} value={String(stats.available)} />
-        <StatCard icon={Clock} label={t('statReserved')} value={String(stats.reserved)} />
-        <StatCard icon={Ban} label={t('statSold')} value={String(stats.sold)} />
-        <StatCard icon={Wallet} label={t('statValue')} value={formatPrice(stats.totalValue)} hint={`${t('statAvgPrice')}: ${formatPrice(stats.avg)}`} />
-        <StatCard icon={Gem} label={t('statCarats')} value={`${stats.totalCarats.toFixed(2)} ct`} />
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-3 mb-5">
-        <div className="relative flex-1">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('searchPlaceholder')}
-            className="w-full border border-stone-300 rounded-full pl-10 pr-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400"
-          />
-        </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-          className="border border-stone-300 rounded-full px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400"
-        >
-          <option value="all">{t('allStatuses')}</option>
-          <option value="available">{t('statAvailable')}</option>
-          <option value="reserved">{t('statReserved')}</option>
-          <option value="sold">{t('statSold')}</option>
-        </select>
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value as typeof sort)}
-          className="border border-stone-300 rounded-full px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400"
-        >
-          <option value="created">{t('sortFeatured')}</option>
-          <option value="price-asc">{t('sortPriceAsc')}</option>
-          <option value="price-desc">{t('sortPriceDesc')}</option>
-          <option value="carat-desc">{t('sortCaratDesc')}</option>
-        </select>
-      </div>
-
-      {loading ? (
-        <div className="py-24 flex justify-center">
-          <Loader2 className="animate-spin text-stone-400" size={28} />
-        </div>
-      ) : (
-        <div className="bg-white border border-stone-200 rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-[#f3efe9] text-left">
-                  <th className="px-4 py-3 text-[11px] uppercase tracking-[0.14em] text-stone-500 font-medium">Pierre</th>
-                  <th className="px-4 py-3 text-[11px] uppercase tracking-[0.14em] text-stone-500 font-medium">Réf.</th>
-                  <th className="px-4 py-3 text-[11px] uppercase tracking-[0.14em] text-stone-500 font-medium">Carat</th>
-                  <th className="px-4 py-3 text-[11px] uppercase tracking-[0.14em] text-stone-500 font-medium">Couleur</th>
-                  <th className="px-4 py-3 text-[11px] uppercase tracking-[0.14em] text-stone-500 font-medium">Prix</th>
-                  <th className="px-4 py-3 text-[11px] uppercase tracking-[0.14em] text-stone-500 font-medium">Statut</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {filtered.map((d) => (
-                  <tr key={d.id} className="hover:bg-stone-50/60">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <img src={d.image_url ?? ''} alt="" className="w-10 h-10 rounded-lg object-cover bg-stone-100" />
-                        <span className="text-stone-900 max-w-[280px] truncate">{d.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-stone-500 text-xs">{d.stock_id}</td>
-                    <td className="px-4 py-3 text-stone-700">{d.carat.toFixed(2)}</td>
-                    <td className="px-4 py-3 text-stone-700">{d.color}</td>
-                    <td className="px-4 py-3 text-stone-900">{formatPrice(d.price_eur)}</td>
-                    <td className="px-4 py-3">
-                      <span className={`text-[11px] uppercase tracking-[0.1em] px-2.5 py-1 rounded-full ${
-                        d.status === 'available' ? 'bg-emerald-50 text-emerald-700' : d.status === 'reserved' ? 'bg-amber-50 text-amber-700' : 'bg-stone-200 text-stone-600'
-                      }`}>
-                        {d.status === 'available' ? 'Disponible' : d.status === 'reserved' ? 'Réservé' : 'Vendu'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-1">
-                        <button onClick={() => setEditing(d)} className="p-2 text-stone-500 hover:text-stone-900" aria-label="Modifier">
-                          <Pencil size={15} />
-                        </button>
-                        <button onClick={() => setDeleting(d)} className="p-2 text-stone-400 hover:text-red-600" aria-label="Supprimer">
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {filtered.length === 0 && (
-              <p className="text-center text-sm text-stone-500 py-10">{t('noResultsAdmin')}</p>
-            )}
+      <div className="min-w-0 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-serif text-3xl text-stone-900">{tab === 'overview' ? 'Vue d’ensemble' : 'Diamants'}</h1>
+          <div className="flex gap-2">
+            <button onClick={() => exportCsv(filtered)} className={`${ctl} inline-flex items-center gap-2`}><Download size={15} /> Exporter CSV</button>
+            <button onClick={() => setForm({ initial: null })} className="inline-flex items-center gap-2 bg-emerald-900 text-white text-sm rounded-xl px-4 py-2 hover:bg-emerald-800"><Plus size={15} /> Ajouter un diamant</button>
           </div>
         </div>
-      )}
+        {error && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{error}</p>}
 
-      {(creating || editing) && (
-        <DiamondForm
-          initial={editing}
-          onClose={() => {
-            setCreating(false);
-            setEditing(null);
-          }}
-          onSaved={() => {
-            setCreating(false);
-            setEditing(null);
-            load();
-          }}
-        />
-      )}
+        {loading ? (
+          <Loader2 className="animate-spin text-stone-400 mx-auto my-20" size={28} />
+        ) : tab === 'overview' ? (
+          <>
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+              {stats.map(([label, value]) => (
+                <div key={label} className={`${card} p-5`}>
+                  <p className="text-sm text-stone-500">{label}</p>
+                  <p className="font-serif text-3xl text-stone-900 mt-2">{value}</p>
+                </div>
+              ))}
+            </div>
+            <div className={`${card} p-5 space-y-3`}>
+              <h2 className="font-serif text-xl">Stock par forme</h2>
+              {SHAPES.map((s) => {
+                const n = diamonds.filter((d) => d.shape === s).length;
+                return (
+                  <div key={s} className="flex items-center gap-3 text-sm">
+                    <span className="w-20 capitalize">{s}</span>
+                    <div className="flex-1 h-2 bg-stone-100 rounded-full"><div className="h-2 bg-emerald-800 rounded-full" style={{ width: `${diamonds.length ? (n / diamonds.length) * 100 : 0}%` }} /></div>
+                    <span className="w-6 text-right">{n}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un nom, une référence, un certificat" className={`${ctl} flex-1 min-w-[220px]`} />
+              <select value={status} onChange={(e) => { setStatus(e.target.value); setSelected([]); }} className={ctl}>
+                <option value="all">Tous les statuts</option>
+                {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+              </select>
+              <select value={sort} onChange={(e) => setSort(e.target.value)} className={ctl}>
+                <option value="recent">Plus récents</option>
+                <option value="price-asc">Prix croissant</option>
+                <option value="price-desc">Prix décroissant</option>
+              </select>
+            </div>
+            {chosen.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm">
+                <span className="mr-auto">{chosen.length} sélectionné(s)</span>
+                {STATUSES.map((s) => <button key={s} onClick={() => changeStatus(chosen, s)} className={ctl}>Marquer « {STATUS_LABEL[s]} »</button>)}
+                <button onClick={() => setToDelete(chosen)} className={`${ctl} text-red-700`}>Supprimer</button>
+              </div>
+            )}
+            <div className={`${card} overflow-x-auto`}>
+              <table className="w-full text-sm">
+                <tbody className="divide-y divide-stone-100">
+                  {filtered.map((d) => (
+                    <tr key={d.stock_id} className="hover:bg-stone-50">
+                      <td className="pl-4"><input type="checkbox" aria-label={`Sélectionner ${d.stock_id}`} checked={selected.includes(d.stock_id)} onChange={() => setSelected((s) => s.includes(d.stock_id) ? s.filter((x) => x !== d.stock_id) : [...s, d.stock_id])} /></td>
+                      <td className="p-3">
+                        <div className="flex items-center gap-3 min-w-[240px]">
+                          <img src={d.image_url ?? ''} alt="" className="w-12 h-12 rounded-xl object-cover bg-stone-100" />
+                          <div>
+                            <p className="text-stone-900 line-clamp-1">{d.name}</p>
+                            <p className="text-xs text-stone-500">{d.stock_id}, {d.carat.toFixed(2)} ct {d.badge && <span className="ml-1 text-emerald-800 font-medium">{BADGE_LABEL[d.badge]}</span>}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="p-3 whitespace-nowrap">
+                        {formatPrice(d.price_eur)}
+                        {(d.old_price_eur ?? 0) > d.price_eur && <span className="block text-xs text-red-700">-{Math.round((1 - d.price_eur / d.old_price_eur!) * 100)} %</span>}
+                      </td>
+                      <td className="p-3">
+                        <select aria-label="Statut" value={d.status} onChange={(e) => changeStatus([d], e.target.value)} className={`rounded-full px-3 py-1 text-xs border-0 ${STATUS_STYLE[d.status]}`}>
+                          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+                        </select>
+                      </td>
+                      <td className="p-3 whitespace-nowrap text-right">
+                        <button onClick={() => setForm({ initial: d })} className="p-2" aria-label="Modifier"><Pencil size={15} /></button>
+                        <button onClick={() => setForm({ initial: null, copy: d })} className="p-2" aria-label="Dupliquer"><Copy size={15} /></button>
+                        <button onClick={() => setToDelete([d])} className="p-2 text-red-600" aria-label="Supprimer"><Trash2 size={15} /></button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {filtered.length === 0 && <p className="text-center text-stone-500 text-sm py-10">Aucun diamant ne correspond. Modifiez la recherche ou le filtre.</p>}
+            </div>
+          </>
+        )}
+      </div>
 
-      {deleting && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4" onClick={() => setDeleting(null)}>
-          <div className="bg-white rounded-2xl p-7 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-serif text-xl text-stone-900 mb-2">{t('deleteDiamondQ')}</h3>
-            <p className="text-sm text-stone-600 mb-6">
-              « {deleting.name} » {t('deleteText')}
-            </p>
+      {form && <DiamondForm initial={form.initial} copy={form.copy} onClose={() => setForm(null)} onSaved={() => { setForm(null); load(); }} />}
+
+      {toDelete.length > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4" onClick={() => setToDelete([])}>
+          <div className={`${card} p-7 max-w-sm w-full`} onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-serif text-xl mb-2">Supprimer {toDelete.length} diamant(s) ?</h3>
+            <p className="text-sm text-stone-600 mb-6">Cette action est définitive.</p>
             <div className="flex justify-end gap-3">
-              <button onClick={() => setDeleting(null)} className="text-sm text-stone-600 px-5 py-2.5 hover:text-stone-900">
-                {t('cancel')}
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="inline-flex items-center gap-2 bg-red-700 text-white text-sm rounded-full px-6 py-2.5 hover:bg-red-800 transition-colors"
-              >
-                <Trash2 size={14} /> {t('deleteBtn')}
-              </button>
+              <button onClick={() => setToDelete([])} className={ctl}>Annuler</button>
+              <button onClick={remove} className="bg-red-700 text-white text-sm rounded-xl px-4 py-2">Supprimer</button>
             </div>
           </div>
         </div>

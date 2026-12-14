@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { CartProvider } from '@/lib/cart';
 import { AuthProvider } from '@/lib/auth';
 import { LangProvider } from '@/lib/i18n';
+import { Seo } from '@/components/Seo';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
@@ -23,6 +24,7 @@ export default function App() {
         <AuthProvider>
           <CartProvider>
           <div className="min-h-screen bg-[#f8f6f0] flex flex-col">
+            <Seo />
             <Header />
             <main className="flex-1">
               <Routes>

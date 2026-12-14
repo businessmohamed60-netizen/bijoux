@@ -25,6 +25,8 @@ export interface Diamond {
   description: string | null;
   description_en: string | null;
   status: string;
+  badge?: string | null;
+  old_price_eur?: number | null;
 }
 
 export interface Filters {

@@ -82,6 +82,9 @@ export const t: Dict = {
   nlThanks: { fr: 'Merci, votre inscription est confirmée.', en: 'Thank you, your subscription is confirmed.', it: 'Grazie, la vostra iscrizione è confermata.' },
 
   // Home
+  bestLabGrown: { fr: 'Les meilleurs diamants de laboratoire', en: 'Best Lab-Grown Diamonds', it: 'I migliori diamanti da laboratorio' },
+  heroDetail1: { fr: 'Pierres certifiées', en: 'Certified stones', it: 'Pietre certificate' },
+  heroDetail2: { fr: 'Savoir-faire italien', en: 'Italian craftsmanship', it: 'Savoir-faire italiano' },
   heroKicker: { fr: 'DIAM’VERO · Diamants de laboratoire', en: 'DIAM’VERO · Lab-grown diamonds', it: 'DIAM’VERO · Diamanti da laboratorio' },
   heroTitle: { fr: 'L’écrin italien des diamants d’exception et de la joaillerie personnalisée', en: 'The Italian Maison of exceptional diamonds and personalized fine jewelry', it: 'L’ecrins italiano dei diamanti d’eccezione e della gioielleria personalizzata' },
   heroText: { fr: "Un diamant de laboratoire est un vrai diamant cristallisé en laboratoire : mêmes propriétés physiques, chimiques et optiques qu'un diamant naturel.", en: 'A lab-grown diamond is a real diamond crystallized in a laboratory: the same physical, chemical and optical properties as a mined diamond.', it: 'Un diamante da laboratorio è un vero diamante cristallizzato in laboratorio: stesse proprietà fisiche, chimiche e ottiche di un diamante naturale.' },
