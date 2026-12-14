@@ -76,9 +76,13 @@ export function CartDrawer() {
                 <ShieldCheck size={14} />
                 {t('cartNote')}
               </p>
-              <button className="w-full bg-stone-900 text-white text-sm uppercase tracking-[0.14em] rounded-full py-3.5 hover:bg-stone-700 transition-colors">
-                {t('requestQuote')}
-              </button>
+              <Link
+                to="/commander"
+                onClick={closeCart}
+                className="block text-center w-full bg-stone-900 text-white text-sm uppercase tracking-[0.14em] rounded-full py-3.5 hover:bg-stone-700 transition-colors"
+              >
+                {t('checkoutCta')}
+              </Link>
             </div>
           </>
         )}

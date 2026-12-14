@@ -1,11 +1,53 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X, ChevronDown } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { SlidersHorizontal, X, ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { DiamondCard } from '@/components/DiamondCard';
 import { Newsletter } from '@/components/Newsletter';
 import { useDiamonds } from '@/lib/useDiamonds';
 import { useT } from '@/lib/useT';
+import { formatPrice, formatCarat } from '@/lib/format';
 import type { Diamond } from '@/lib/types';
+
+function DiamondTable({ diamonds }: { diamonds: Diamond[] }) {
+  const { t } = useT();
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-stone-200">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-[#f3efe9] text-left">
+            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('shapes')}</th>
+            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('carats')}</th>
+            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('fancyColors')}</th>
+            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('clarityLabel')}</th>
+            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('specCut')}</th>
+            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium text-right">{t('colPrice')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {diamonds.map((d) => (
+            <tr key={d.id} className="border-t border-stone-200 hover:bg-stone-50 transition-colors">
+              <td className="px-4 py-3">
+                <Link to={`/diamond/${d.stock_id}`} className="flex items-center gap-3 group">
+                  <img src={d.image_url ?? ''} alt="" loading="lazy" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                  <span className="capitalize text-stone-900 group-hover:underline underline-offset-4">{d.shape}</span>
+                </Link>
+              </td>
+              <td className="px-4 py-3 text-stone-700 whitespace-nowrap">{formatCarat(d.carat)}</td>
+              <td className="px-4 py-3 text-stone-700">{d.intensity} {d.color}{d.overtone ? ` ${d.overtone}` : ''}</td>
+              <td className="px-4 py-3 text-stone-700">{d.clarity}</td>
+              <td className="px-4 py-3 text-stone-700">{d.cut}</td>
+              <td className="px-4 py-3 text-right whitespace-nowrap">
+                <Link to={`/diamond/${d.stock_id}`} className="font-medium text-stone-900 hover:underline underline-offset-4">
+                  {formatPrice(d.price_eur)}
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 const SHAPES = [
   { value: 'cushion', key: 'shapeCushion' },
@@ -64,13 +106,14 @@ const SORTS = [
 
 const MIN_CARAT = 2;
 const MAX_CARAT = 10;
+const MAX_PRICE = 30000;
 
 function toggleIn(list: string[], value: string): string[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
 function matches(d: Diamond, f: {
-  caratsMin: number; caratsMax: number; shapes: string[]; colors: string[]; overtones: string[];
+  caratsMin: number; caratsMax: number; shapes: string[]; colors: string[]; overtones: string[]; priceMax: number | null;
 }): boolean {
   if (d.carat < f.caratsMin || d.carat > f.caratsMax) return false;
   if (f.shapes.length > 0 && !f.shapes.includes(d.shape)) return false;
@@ -79,6 +122,7 @@ function matches(d: Diamond, f: {
     const ov = (d.overtone ?? '').toLowerCase();
     if (!f.overtones.some((o) => ov.includes(o.toLowerCase()))) return false;
   }
+  if (f.priceMax !== null && d.price_eur > f.priceMax) return false;
   return true;
 }
 
@@ -96,6 +140,8 @@ export function CollectionPage() {
   const shapes = params.get('shapes')?.split(',').filter(Boolean) ?? [];
   const colors = params.get('colors')?.split(',').filter(Boolean) ?? [];
   const overtones = params.get('fancy_overtone')?.split(',').filter(Boolean) ?? [];
+  const priceMax = params.get('price_max') ? Number(params.get('price_max')) : null;
+  const view = params.get('view') === 'table' ? 'table' : 'grid';
   const sort = params.get('sort') ?? 'featured';
 
   const setParam = (key: string, value: string | null) => {
@@ -109,7 +155,7 @@ export function CollectionPage() {
   const clarities = params.get('clarities')?.split(',').filter(Boolean) ?? [];
 
   const filtered = useMemo(() => {
-    const f = { caratsMin, caratsMax, shapes, colors, overtones };
+    const f = { caratsMin, caratsMax, shapes, colors, overtones, priceMax };
     let list = diamonds.filter((d) => matches(d, f));
     if (tab === 'Colorless') list = list.filter((d) => d.color === 'Colorless');
     if (tab === 'Lab Grown' || tab === 'Natural') {
@@ -124,12 +170,13 @@ export function CollectionPage() {
       default: return list;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [diamonds, tab, caratsMin, caratsMax, params.get('shapes'), params.get('colors'), params.get('fancy_overtone'), params.get('grades'), params.get('clarities'), sort]);
+  }, [diamonds, tab, caratsMin, caratsMax, params.get('shapes'), params.get('colors'), params.get('fancy_overtone'), params.get('grades'), params.get('clarities'), params.get('price_max'), sort]);
 
   const activeFilterCount =
     (shapes.length > 0 ? 1 : 0) +
     (tab === 'Colorless' ? (grades.length > 0 ? 1 : 0) + (clarities.length > 0 ? 1 : 0) : (colors.length > 0 ? 1 : 0) + (overtones.length > 0 ? 1 : 0)) +
-    (caratsMin !== MIN_CARAT || caratsMax !== MAX_CARAT ? 1 : 0);
+    (caratsMin !== MIN_CARAT || caratsMax !== MAX_CARAT ? 1 : 0) +
+    (priceMax !== null ? 1 : 0);
 
   const resetAll = () => {
     const next = new URLSearchParams();
@@ -165,6 +212,20 @@ export function CollectionPage() {
           className="w-full mt-4 accent-stone-900"
           aria-label="Carats maximum (curseur)"
         />
+      </div>
+
+      <div>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('priceMax')}</p>
+        <input
+          type="range" min={1000} max={MAX_PRICE} step={500}
+          value={priceMax ?? MAX_PRICE}
+          onChange={(e) => setParam('price_max', e.target.value === String(MAX_PRICE) ? null : e.target.value)}
+          className="w-full accent-stone-900"
+          aria-label={t('priceMax')}
+        />
+        <p className="text-xs text-stone-600 mt-1.5">
+          {priceMax === null ? `≤ ${MAX_PRICE.toLocaleString('fr-FR')} €` : `≤ ${priceMax.toLocaleString('fr-FR')} €`}
+        </p>
       </div>
 
       <div>
@@ -317,6 +378,22 @@ export function CollectionPage() {
             ))}
           </div>
           <div className="flex items-center gap-2 py-2">
+            <div className="hidden md:flex items-center border border-stone-300 rounded-full overflow-hidden">
+              <button
+                onClick={() => setParam('view', null)}
+                className={`p-2.5 transition-colors ${view === 'grid' ? 'bg-stone-900 text-white' : 'text-stone-500 hover:text-stone-900'}`}
+                aria-label={t('gridView')}
+              >
+                <LayoutGrid size={14} />
+              </button>
+              <button
+                onClick={() => setParam('view', 'table')}
+                className={`p-2.5 transition-colors ${view === 'table' ? 'bg-stone-900 text-white' : 'text-stone-500 hover:text-stone-900'}`}
+                aria-label={t('tableView')}
+              >
+                <List size={14} />
+              </button>
+            </div>
             <button
               onClick={() => setFiltersOpen(true)}
               className="lg:hidden flex items-center gap-2 text-xs uppercase tracking-[0.12em] border border-stone-300 rounded-full px-4 py-2"
@@ -365,6 +442,8 @@ export function CollectionPage() {
                 {t('resetFilters')}
               </button>
             </div>
+          ) : view === 'table' ? (
+            <DiamondTable diamonds={filtered} />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
               {filtered.map((d) => (

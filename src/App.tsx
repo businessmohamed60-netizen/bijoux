@@ -11,6 +11,7 @@ import { CollectionPage } from '@/pages/CollectionPage';
 import { DiamondDetailPage } from '@/pages/DiamondDetailPage';
 import { FaqPage } from '@/pages/FaqPage';
 import { ContactPage } from '@/pages/ContactPage';
+import { CheckoutPage } from '@/pages/CheckoutPage';
 import { CreateJewelryPage } from '@/pages/CreateJewelryPage';
 import { GuidePage } from '@/pages/GuidePage';
 import { JournalPage } from '@/pages/JournalPage';
@@ -38,6 +39,7 @@ export default function App() {
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="/faq" element={<FaqPage />} />
                 <Route path="/contact" element={<ContactPage />} />
+                <Route path="/commander" element={<CheckoutPage />} />
                 <Route path="*" element={<HomePage />} />
               </Routes>
             </main>

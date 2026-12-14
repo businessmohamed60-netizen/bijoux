@@ -306,6 +306,32 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Global presence */}
+      <section className="bg-[#0b1810] py-20 md:py-24 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-[#d3b477] mb-3">{t('presenceKicker')}</p>
+            <h2 className="font-serif text-3xl md:text-4xl text-white mb-4">{t('presenceTitle')}</h2>
+            <p className="text-stone-300 text-sm leading-relaxed">{t('presenceText')}</p>
+          </div>
+          <div className="relative">
+            <div className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[#d7b56d]/30 to-transparent hidden lg:block" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-10">
+              {[
+                'cityParis', 'cityMadrid', 'cityMilan', 'cityTokyo', 'cityNewYork',
+                'cityMonaco', 'cityToronto', 'cityDubai', 'cityAntwerp', 'cityGeneva',
+              ].map((key, i) => (
+                <div key={key} className="text-center group">
+                  <span className="block mx-auto w-2.5 h-2.5 rounded-full bg-[#d7b56d] mb-3 shadow-[0_0_10px_rgba(215,181,109,0.7)] group-hover:scale-125 transition-transform" />
+                  <p className="text-white text-sm tracking-[0.14em] uppercase">{t(key)}</p>
+                  <p className="text-[10px] text-stone-400 uppercase tracking-[0.18em] mt-1">{String(i + 1).padStart(2, '0')}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <Newsletter />
     </div>
   );

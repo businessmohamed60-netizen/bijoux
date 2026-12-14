@@ -1,108 +1,25 @@
-# Guide d'installation — DIAM FERO sur cPanel avec MySQL
+<?php
+// ============================================================
+// Configuration de la base de données — à adapter à cPanel
+// Les valeurs exactes vous sont fournies par cPanel quand vous
+// créez la base MySQL (voir GUIDE_INSTALLATION.md).
+// ============================================================
 
-Ce guide explique comment installer votre boutique sur un hébergement cPanel avec une base de données MySQL.
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'cpaneluser_diamfero');   // remplacez par le nom réel
+define('DB_USER', 'cpaneluser_diamfero');   // remplacez par l'utilisateur réel
+define('DB_PASS', 'MOT_DE_PASSE_A_CHANGER');
 
-## Comment le site fonctionne maintenant
+define('SESSION_TTL', 60 * 60 * 24 * 7); // 7 jours
 
-- **Base de données MySQL** créée dans cPanel : elle stocke les diamants et le compte administrateur.
-- **Passerelle PHP** (dossier `api/`) : petit programme qui fait le lien entre le site et MySQL. cPanel exécute PHP nativement, aucun réglage supplémentaire n'est nécessaire.
-- **Fichiers du site** (dossier `dist` après compilation) : les pages, le design, le panier.
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-Le panier est mémorisé dans le navigateur du visiteur : aucune table MySQL n'est nécessaire pour lui.
-
----
-
-## Étape 1 — Prérequis
-
-- Un hébergement cPanel avec **PHP 8.0 ou plus récent** et **MySQL** (standard sur tous les hébergements mutualisés).
-- Node.js 18+ sur votre ordinateur, uniquement pour préparer les fichiers (nodejs.org).
-- Les identifiants cPanel fournis par votre hébergeur.
-
-## Étape 2 — Créer la base de données MySQL dans cPanel
-
-1. Dans cPanel, ouvrez **Assistant de base de données MySQL** (MySQL Database Wizard).
-2. **Créer la base** : donnez un nom, par exemple `diamfero`. cPanel ajoute un préfixe (ex. `moncompte_diamfero`). Notez ce nom complet.
-3. **Créer l'utilisateur** : choisissez un nom (ex. `moncompte_diamfero`) et un **mot de passe solide**. Notez-les.
-4. **Permissions** : cochez **ALL PRIVILEGES** (tous les privilèges) pour cet utilisateur sur cette base.
-
-## Étape 3 — Créer les tables et importer le catalogue
-
-1. Dans cPanel, ouvrez **phpMyAdmin**.
-2. Sélectionnez votre base dans la colonne de gauche.
-3. Onglet **Importer** → choisissez le fichier `database/schema.sql` du projet → **Exécuter**. Les 4 tables sont créées.
-4. Onglet **Importer** → choisissez `database/seed.sql` → **Exécuter**. Les 32 diamants du catalogue sont ajoutés.
-
-## Étape 4 — Configurer la passerelle PHP
-
-1. Ouvrez le fichier `api/config.php` du projet dans un éditeur de texte.
-2. Remplacez les valeurs par celles notées à l'Étape 2 :
-
-   ```php
-   define('DB_NAME', 'moncompte_diamfero');
-   define('DB_USER', 'moncompte_diamfero');
-   define('DB_PASS', 'votre_mot_de_passe');
-   ```
-
-   (`DB_HOST` reste `localhost` dans la grande majorité des cas.)
-
-## Étape 5 — Préparer et téléverser les fichiers du site
-
-1. Sur votre ordinateur, dans le dossier du projet : `npm install` puis `npm run build`.
-2. Un dossier `dist/` apparaît avec le site compilé.
-3. Dans **cPanel → Gestionnaire de fichiers → public_html** :
-   - Téléversez le **contenu** de `dist` (pas le dossier lui-même) : `index.html` doit être à la racine de `public_html`.
-   - Créez un dossier `api` dans `public_html` et téléversez-y **les deux fichiers** `api/index.php` et `api/config.php`.
-4. Vérifiez que `public_html` contient bien : `index.html`, le dossier `assets`, le dossier `api`, et le fichier `.htaccess` (étape suivante).
-
-## Étape 6 — Activer la navigation entre les pages
-
-Dans le **Gestionnaire de fichiers**, créez (ou complétez) un fichier nommé `.htaccess` à la racine de `public_html` :
-
-```apache
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_URI} !^/api/
-  RewriteRule . /index.html [L]
-</IfModule>
-```
-
-Sans ce fichier, rafraîchir une page interne (fiche diamant, FAQ, etc.) afficherait une erreur 404.
-
-## Étape 7 — Créer le compte administrateur
-
-1. Sur le site, allez sur la page d'administration (`/admin`).
-2. Cliquez sur **« Créer le premier compte administrateur »**, renseignez votre e-mail et un mot de passe (6 caractères minimum).
-3. **Important** : dès que ce premier compte existe, la création de comptes est automatiquement fermée — personne d'autre ne pourra s'enregistrer. Ce compte a tous les droits sur le catalogue.
-
-## Étape 8 — Activer le HTTPS (cadenas sécurisé)
-
-1. cPanel → **SSL/TLS Status** → sélectionnez votre domaine → **Run AutoSSL** (certificat Let's Encrypt gratuit).
-2. Visitez `https://votre-domaine.com` : le cadenas doit apparaître. La connexion administrateur envoie un cookie sécurisé qui exige HTTPS.
-
-## Étape 9 — Vérifier le site
-
-- La page d'accueil et les 32 diamants s'affichent dans la Collection.
-- Une fiche diamant s'ouvre, y compris après un rafraîchissement de la page (test du `.htaccess`).
-- Le panier s'ouvre et se remplit.
-- Connectez-vous sur `/admin` : le catalogue se charge, vous pouvez ajouter, modifier et supprimer un diamant.
-
-## Mise à jour du site (plus tard)
-
-1. `npm run build` sur votre ordinateur.
-2. Remplacez dans `public_html` : les fichiers de `dist` (sauf `api/` et `.htaccess` qu'on ne touche pas).
-3. La passerelle `api/` ne change que si vous modifiez ces fichiers dans le projet.
-
-## Dépannage rapide
-
-| Problème | Cause probable | Solution |
-|---|---|---|
-| Page blanche | `index.html` dans un sous-dossier | Le contenu de `dist` doit être à la racine de `public_html` |
-| Catalogue vide, message d'erreur | Passerelle PHP injoignable ou base mal configurée | Vérifiez `api/config.php` (Étape 4) et que `api/index.php` est téléversé |
-| Erreur « db_connect_failed » | Identifiants MySQL incorrects | Revérifiez le nom de base, l'utilisateur et le mot de passe (Étapes 2 et 4) |
-| Erreur 404 en rafraîchissant une page | `.htaccess` absent ou incomplet | Voir Étape 6 |
-| « La création de compte est fermée » | Un compte administrateur existe déjà | Comportement voulu : il n'y a qu'un compte admin |
-| Avertissement « non sécurisé » | HTTPS non activé | Étape 8 |
+try {
+    $mysqli = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, null, null, MYSQLI_CLIENT_UTF8MB4);
+    $mysqli->set_charset('utf8mb4');
+} catch (mysqli_sql_exception $e) {
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'db_connect_failed']);
+    exit;
+}

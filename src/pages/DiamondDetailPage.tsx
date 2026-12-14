@@ -6,6 +6,7 @@ import { formatPrice, formatCarat } from '@/lib/format';
 import { useCart } from '@/lib/cart';
 import { useT } from '@/lib/useT';
 import { useLang } from '@/lib/i18n';
+import { Viewer360 } from '@/components/Viewer360';
 import type { Diamond } from '@/lib/types';
 import { useEffect } from 'react';
 
@@ -14,7 +15,6 @@ export function DiamondDetailPage() {
   const [diamond, setDiamond] = useState<Diamond | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [activeImg, setActiveImg] = useState(0);
   const { add, has, openCart } = useCart();
   const { t } = useT();
   const { lang } = useLang();
@@ -64,6 +64,7 @@ export function DiamondDetailPage() {
   }
 
   const images = [diamond.image_url, diamond.image_url_2].filter(Boolean) as string[];
+  const viewerImages = images.length > 1 ? [...images, ...images] : images.length === 1 ? [images[0], images[0], images[0], images[0]] : [];
   const displayName = lang === 'en' && diamond.name_en ? diamond.name_en : diamond.name;
   const displayDesc = lang === 'en' && diamond.description_en ? diamond.description_en : diamond.description;
   const specs: [string, string][] = [
@@ -88,26 +89,9 @@ export function DiamondDetailPage() {
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-        {/* Gallery */}
+        {/* Gallery + 360° viewer */}
         <div>
-          <div className="rounded-3xl overflow-hidden bg-stone-100 aspect-square">
-            <img src={images[activeImg] ?? ''} alt={diamond.name} className="w-full h-full object-cover" />
-          </div>
-          {images.length > 1 && (
-            <div className="flex gap-3 mt-4">
-              {images.map((img, i) => (
-                <button
-                  key={img}
-                  onClick={() => setActiveImg(i)}
-                  className={`w-20 h-20 rounded-xl overflow-hidden border-2 transition-colors ${
-                    activeImg === i ? 'border-stone-900' : 'border-transparent opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
+          <Viewer360 images={viewerImages} alt={diamond.name} />
         </div>
 
         {/* Details */}

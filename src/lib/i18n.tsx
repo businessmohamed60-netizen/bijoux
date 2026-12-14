@@ -207,6 +207,13 @@ export const t: Dict = {
   diamond: { fr: 'diamant', en: 'diamond', it: 'diamante' },
   toCarats: { fr: 'à', en: 'to', it: 'a' },
   viewResults: { fr: 'Voir', en: 'View', it: 'Vedi' },
+  gridView: { fr: 'Grille', en: 'Grid', it: 'Griglia' },
+  tableView: { fr: 'Tableau', en: 'Table', it: 'Tabella' },
+  priceMax: { fr: 'Prix maximum', en: 'Maximum price', it: 'Prezzo massimo' },
+  colPrice: { fr: 'Prix', en: 'Price', it: 'Prezzo' },
+  view360: { fr: 'Vue 360°', en: '360° view', it: 'Vista 360°' },
+  view360Hint: { fr: 'Faites glisser pour faire tourner la pierre', en: 'Drag to rotate the stone', it: 'Trascina per ruotare la pietra' },
+  autoRotate: { fr: 'Rotation auto', en: 'Auto-rotate', it: 'Rotazione auto' },
 
   // Card / detail
   sold: { fr: 'Vendu', en: 'Sold', it: 'Venduto' },
@@ -463,6 +470,29 @@ export const t: Dict = {
   budgetOver20: { fr: 'Plus de 20 000 €', en: 'Over €20,000', it: 'Oltre 20.000 €' },
   certLabel: { fr: 'Certificat', en: 'Certificate', it: 'Certificato' },
   bespokeAlt: { fr: 'Création joaillière sur mesure', en: 'Bespoke jewelry creation', it: 'Creazione gioielliera su misura' },
+
+  // Global presence
+  presenceKicker: { fr: 'Présence mondiale', en: 'Global presence', it: 'Presenza globale' },
+  presenceTitle: { fr: 'Les grands pôles du monde, au cœur de nos activités', en: 'The great capitals of the world, at the heart of what we do', it: 'Le grandi capitali del mondo, al centro delle nostre attività' },
+  presenceText: { fr: 'De Paris à Tokyo, la Maison sélectionne, certifie et livre ses diamants sur les cinq continents. Nos experts y suivent chaque pierre, de la taille à la remise en main propre.', en: 'From Paris to Tokyo, the Maison selects, certifies and delivers its diamonds across five continents. Our experts follow each stone from cutting to hand delivery.', it: 'Da Parigi a Tokyo, la Maison seleziona, certifica e consegna i suoi diamanti nei cinque continenti. I nostri esperti seguono ogni pietra, dal taglio alla consegna a mano.' },
+  cityParis: { fr: 'Paris', en: 'Paris', it: 'Parigi' },
+  cityMadrid: { fr: 'Madrid', en: 'Madrid', it: 'Madrid' },
+  cityMilan: { fr: 'Milan', en: 'Milan', it: 'Milano' },
+  cityTokyo: { fr: 'Tokyo', en: 'Tokyo', it: 'Tokyo' },
+  cityNewYork: { fr: 'New York', en: 'New York', it: 'New York' },
+  cityMonaco: { fr: 'Monaco', en: 'Monaco', it: 'Monte Carlo' },
+  cityToronto: { fr: 'Toronto · Canada', en: 'Toronto · Canada', it: 'Toronto · Canada' },
+  cityDubai: { fr: 'Dubaï', en: 'Dubai', it: 'Dubai' },
+  cityAntwerp: { fr: 'Anvers', en: 'Antwerp', it: 'Anversa' },
+  cityGeneva: { fr: 'Genève', en: 'Geneva', it: 'Ginevra' },
+
+  // Checkout
+  orderTitle: { fr: 'Passer commande', en: 'Place your order', it: 'Effettuare l’ordine' },
+  orderIntro: { fr: 'Vérifiez votre sélection puis renseignez vos coordonnées. Un conseiller de la Maison vous recontacte sous 24 h ouvrées pour finaliser la commande et le paiement sécurisé.', en: 'Review your selection then fill in your details. A Maison advisor will contact you within 24 business hours to finalize your order and secure payment.', it: 'Verificate la vostra selezione e inserite i vostri dati. Un consulente della Maison vi ricontatterà entro 24 ore lavorative per finalizzare l’ordine e il pagamento sicuro.' },
+  orderDoneTitle: { fr: 'Commande confirmée', en: 'Order confirmed', it: 'Ordine confermato' },
+  orderDoneText: { fr: 'Merci ! Votre demande a bien été enregistrée. Un conseiller de la Maison vous contacte sous 24 h ouvrées avec les modalités de livraison et de paiement sécurisé.', en: 'Thank you! Your request has been recorded. A Maison advisor will contact you within 24 business hours with delivery and secure payment arrangements.', it: 'Grazie! La vostra richiesta è stata registrata. Un consulente della Maison vi contatterà entro 24 ore lavorative con le modalità di consegna e pagamento sicuro.' },
+  orderRefLabel: { fr: 'Référence de commande :', en: 'Order reference:', it: 'Riferimento ordine:' },
+  checkoutCta: { fr: 'Passer commande', en: 'Place your order', it: 'Effettua l’ordine' },
 };
 
 export function tr(lang: Lang, key: string): string {
