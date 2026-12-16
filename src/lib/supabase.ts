@@ -1,4 +1,9 @@
-import { apiPost } from '@/lib/api';
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export interface OrderItemSnapshot {
   stock_id: string;
@@ -18,7 +23,16 @@ export interface OrderPayload {
 }
 
 export async function submitOrder(payload: OrderPayload): Promise<void> {
-  await apiPost('/api/index.php?action=create_order', payload);
+  const { error } = await supabase.from('orders').insert({
+    reference: payload.reference,
+    full_name: payload.full_name,
+    email: payload.email,
+    phone: payload.phone,
+    message: payload.message,
+    items: payload.items,
+    total_eur: payload.total_eur,
+  });
+  if (error) throw error;
 }
 
 export function generateOrderReference(): string {

@@ -12,7 +12,7 @@ $today = date('Y-m-d');
 $pages = [
     '/' => ['1.0', 'weekly'], '/collection' => ['0.9', 'daily'], '/creer-votre-bijou' => ['0.8', 'monthly'],
     '/guide' => ['0.7', 'monthly'], '/journal' => ['0.6', 'weekly'], '/philosophie' => ['0.5', 'yearly'],
-    '/faq' => ['0.6', 'monthly'], '/contact' => ['0.5', 'yearly'],
+    '/devenir-marchand' => ['0.7', 'monthly'], '/faq' => ['0.6', 'monthly'], '/contact' => ['0.5', 'yearly'],
 ];
 $out = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">';
 foreach ($pages as $u => [$prio, $freq]) {

@@ -36,6 +36,7 @@ export function Footer() {
             <li><Link to="/guide" className="hover:text-white transition-colors">{t('fGuide')}</Link></li>
             <li><Link to="/guide#certification" className="hover:text-white transition-colors">{t('fCert')}</Link></li>
             <li><Link to="/journal" className="hover:text-white transition-colors">{t('fJournal')}</Link></li>
+            <li><Link to="/devenir-marchand" className="hover:text-white transition-colors">{t('navMerchant')}</Link></li>
             <li><Link to="/faq" className="hover:text-white transition-colors">{t('fFaq')}</Link></li>
             <li><Link to="/contact" className="hover:text-white transition-colors">{t('fContact')}</Link></li>
             <li><InstallLink className="text-[#d7b56d] hover:text-white transition-colors" /></li>

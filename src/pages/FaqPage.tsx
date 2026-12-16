@@ -10,6 +10,9 @@ const SECTIONS: { id: string; titleKey: string; items: { qKey: string; aKey: str
     titleKey: 'faqSecLab',
     items: [
       { qKey: 'faqQ1', aKey: 'faqA1' },
+      { qKey: 'faqQ11', aKey: 'faqA11' },
+      { qKey: 'faqQ12', aKey: 'faqA12' },
+      { qKey: 'faqQ13', aKey: 'faqA13' },
       { qKey: 'faqQ2', aKey: 'faqA2' },
       { qKey: 'faqQ3', aKey: 'faqA3' },
     ],

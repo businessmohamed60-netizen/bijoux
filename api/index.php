@@ -18,7 +18,7 @@ $action = isset($_GET['action']) ? $_GET['action'] : '';
 $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body)) $body = [];
 
-$PUBLIC_ACTIONS = ['diamonds', 'diamond', 'login', 'me', 'signup', 'create_order'];
+$PUBLIC_ACTIONS = ['diamonds', 'diamond', 'login', 'me', 'signup', 'create_order', 'partner_tiers', 'partner_request'];
 
 try {
     if ($action !== 'signup' && !in_array($action, $PUBLIC_ACTIONS, true)) {
@@ -28,6 +28,8 @@ try {
             json_response(['error' => 'unauthorized'], 401);
         }
     }
+
+    require __DIR__ . '/partner.php';
 
     switch ($action) {
         case 'diamonds':

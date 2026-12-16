@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { apiGet, apiPost, ApiError } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import type { Diamond } from '@/lib/types';
+import { AdminPartners } from '@/pages/AdminPartners';
 import { Shop, Upload360 } from '@/pages/AdminShop';
 
 const SHAPES = ['cushion', 'round', 'oval', 'pear', 'emerald', 'princess', 'radiant', 'marquise'];
@@ -337,7 +338,7 @@ function exportCsv(list: Diamond[]) {
 
 function Dashboard() {
   const { user, signOut } = useAuth();
-  const [tab, setTab] = useState<'overview' | 'stones' | 'orders' | 'clients'>('overview');
+  const [tab, setTab] = useState<'overview' | 'stones' | 'orders' | 'clients' | 'partners'>('overview');
   const [diamonds, setDiamonds] = useState<Diamond[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -414,7 +415,7 @@ function Dashboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-[230px_1fr] gap-6">
       <aside className="bg-stone-900 text-white rounded-3xl p-4 flex lg:flex-col gap-2 flex-wrap lg:self-start lg:sticky lg:top-24">
         <p className="font-serif text-2xl px-3 py-2 lg:mb-4 flex items-center gap-2"><Gem size={18} /> Atelier</p>
-        {([['overview', 'Vue d’ensemble'], ['stones', 'Diamants'], ['orders', 'Commandes'], ['clients', 'Clients']] as const).map(([id, label]) => (
+        {([['overview', 'Vue d’ensemble'], ['stones', 'Diamants'], ['orders', 'Commandes'], ['clients', 'Clients'], ['partners', 'Marchands']] as const).map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)} className={`text-left text-sm rounded-xl px-3 py-2.5 ${tab === id ? 'bg-white text-stone-900' : 'hover:bg-white/10'}`}>{label}</button>
         ))}
         <button onClick={() => signOut()} className="text-left text-sm rounded-xl px-3 py-2.5 hover:bg-white/10 flex items-center gap-2 lg:mt-8"><LogOut size={14} /> Se déconnecter</button>
@@ -423,7 +424,7 @@ function Dashboard() {
 
       <div className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-serif text-3xl text-stone-900">{{ overview: 'Vue d’ensemble', stones: 'Diamants', orders: 'Commandes', clients: 'Clients' }[tab]}</h1>
+          <h1 className="font-serif text-3xl text-stone-900">{{ overview: 'Vue d’ensemble', stones: 'Diamants', orders: 'Commandes', clients: 'Clients', partners: 'Marchands' }[tab]}</h1>
           <div className="flex gap-2">
             <button onClick={() => exportCsv(filtered)} className={`${ctl} inline-flex items-center gap-2`}><Download size={15} /> Exporter CSV</button>
             <button onClick={() => setForm({ initial: null })} className="inline-flex items-center gap-2 bg-emerald-900 text-white text-sm rounded-xl px-4 py-2 hover:bg-emerald-800"><Plus size={15} /> Ajouter un diamant</button>
@@ -433,6 +434,8 @@ function Dashboard() {
 
         {loading ? (
           <Loader2 className="animate-spin text-stone-400 mx-auto my-20" size={28} />
+        ) : tab === 'partners' ? (
+          <AdminPartners />
         ) : tab === 'orders' || tab === 'clients' ? (
           <Shop view={tab} onStockChange={load} />
         ) : tab === 'overview' ? (

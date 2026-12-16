@@ -48,6 +48,28 @@ export function GuidePage() {
         ))}
       </div>
 
+      {/* Growth technologies */}
+      <section id="technologie" className="bg-[#0b1810] py-16 px-4 sm:px-6 scroll-mt-28">
+        <div className="max-w-4xl mx-auto text-center">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-[#d3b477] mb-3">{t('techKicker')}</p>
+          <h2 className="font-serif text-3xl text-white mb-6">{t('techTitle')}</h2>
+          <p className="text-stone-300 text-sm leading-relaxed mb-10">
+            {t('gTechText')}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+            {[
+              { lab: 'CVD', key: 'techCvdText' },
+              { lab: 'HPHT', key: 'techHphtText' },
+            ].map((l) => (
+              <div key={l.lab} className="bg-[#0f231a] rounded-2xl border border-[#d7b56d]/20 p-6">
+                <p className="font-serif text-2xl text-white mb-2">{l.lab}</p>
+                <p className="text-xs text-stone-300 leading-relaxed">{t(l.key)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Certification */}
       <section id="certification" className="bg-[#f3efe9] py-16 px-4 sm:px-6 scroll-mt-28">
         <div className="max-w-4xl mx-auto text-center">

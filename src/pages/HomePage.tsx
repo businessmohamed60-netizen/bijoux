@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Truck, RotateCcw, ArrowRight, Award, Microscope, Gem, Sparkles, Search, ShieldCheck, MessageCircle, Package, HelpCircle, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Truck, RotateCcw, ArrowRight, Award, Microscope, Gem, Sparkles, Search, ShieldCheck, MessageCircle, Package, HelpCircle, ChevronDown, ChevronLeft, ChevronRight, FlaskConical, Thermometer, FileBadge } from 'lucide-react';
 import { Reveal } from '@/components/Reveal';
 import { CountUp } from '@/components/CountUp';
 import { Newsletter } from '@/components/Newsletter';
@@ -507,6 +507,45 @@ export function HomePage() {
           >
             {t('guideCta')}
           </Link>
+        </div>
+      </section>
+
+      {/* Science & technology */}
+      <section className="relative bg-[#0b1810] py-20 md:py-24 overflow-hidden">
+        <div className="absolute -top-32 right-0 w-[36rem] h-[36rem] rounded-full bg-[#d7b56d]/10 blur-3xl pointer-events-none" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
+          <Reveal>
+            <div className="text-center max-w-2xl mx-auto mb-14">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#d3b477] mb-3">{t('techKicker')}</p>
+              <h2 className="font-serif text-3xl md:text-4xl text-white mb-5">{t('techTitle')}</h2>
+              <p className="text-stone-300 text-sm leading-relaxed">{t('techText')}</p>
+            </div>
+          </Reveal>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              { titleKey: 'techCvdTitle', textKey: 'techCvdText' },
+              { titleKey: 'techHphtTitle', textKey: 'techHphtText' },
+              { titleKey: 'techCertTitle', textKey: 'techCertText' },
+            ].map((card, i) => (
+              <Reveal key={card.titleKey} delay={i * 110}>
+                <div className="h-full rounded-3xl border border-[#d7b56d]/20 bg-[#0f231a]/80 p-8 hover:border-[#d7b56d]/50 transition-colors duration-300">
+                  <div className="flex items-center gap-3 mb-5">
+                    {i === 0 && <FlaskConical size={20} strokeWidth={1.5} className="text-[#d7b56d]" />}
+                    {i === 1 && <Thermometer size={20} strokeWidth={1.5} className="text-[#d7b56d]" />}
+                    {i === 2 && <FileBadge size={20} strokeWidth={1.5} className="text-[#d7b56d]" />}
+                    <span className="text-[10px] uppercase tracking-[0.28em] text-[#d3b477]">{String(i + 1).padStart(2, '0')}</span>
+                  </div>
+                  <h3 className="font-serif text-2xl text-white mb-3 leading-snug">{t(card.titleKey)}</h3>
+                  <p className="text-stone-300 text-sm leading-relaxed">{t(card.textKey)}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <div className="text-center mt-10">
+            <Link to="/guide" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#e6ca8b] underline underline-offset-4 hover:text-white transition-colors">
+              {t('guideCta')} <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </section>
 

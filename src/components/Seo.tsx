@@ -36,6 +36,11 @@ const PAGES: Record<string, Pair> = {
     en: ['Our philosophy', 'The vision behind DIAM’VERO.'],
     it: ['La nostra filosofia', 'La visione della maison DIAM’VERO.'],
   },
+  '/devenir-marchand': {
+    fr: ['Devenez marchand de diamants', 'Programme marchands DIAM’VERO : simulez votre remise et candidatez.'],
+    en: ['Become a diamond merchant', 'DIAM’VERO merchant program: simulate your discount and apply.'],
+    it: ['Diventa mercante di diamanti', 'Programma mercanti DIAM’VERO: simula lo sconto e candidati.'],
+  },
   '/faq': {
     fr: ['Questions fréquentes', 'Réponses sur les diamants de laboratoire, la certification et la commande.'],
     en: ['Frequently asked questions', 'Answers on lab-grown diamonds, certification and ordering.'],

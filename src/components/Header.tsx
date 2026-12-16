@@ -38,6 +38,7 @@ export function Header() {
     { to: '/guide', label: t('navGuides') },
     { to: '/journal', label: t('navJournal') },
     { to: '/philosophie', label: t('navPhilosophy') },
+    { to: '/devenir-marchand', label: t('navMerchant') },
   ];
 
   return (
