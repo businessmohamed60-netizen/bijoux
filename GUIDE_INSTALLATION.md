@@ -106,3 +106,17 @@ Sans ce fichier, rafraîchir une page interne (fiche diamant, FAQ, etc.) affiche
 | Erreur 404 en rafraîchissant une page | `.htaccess` absent ou incomplet | Voir Étape 6 |
 | « La création de compte est fermée » | Un compte administrateur existe déjà | Comportement voulu : il n'y a qu'un compte admin |
 | Avertissement « non sécurisé » | HTTPS non activé | Étape 8 |
+
+
+## Éditeur visuel du site (CMS)
+
+L'espace `/admin` > **Éditeur visuel du site** permet de personnaliser les pages principales avec un éditeur de blocs gratuit intégré (aucun abonnement à un constructeur externe).
+
+- Choisissez une page existante (Accueil, Collection, Philosophie, Guide, Journal, Créer votre bijou, FAQ, Contact ou Devenir marchand).
+- Le bloc vert **Contenu actuel du site** conserve le contenu d'origine et ses fonctionnalités (catalogue, formulaires, etc.). Il peut être déplacé ou supprimé.
+- Faites glisser un bloc depuis la colonne de gauche vers l'aperçu, ou cliquez dessus pour l'ajouter. Les blocs existants se déplacent à la souris ; les flèches permettent aussi de les réordonner.
+- Sélectionnez un bloc pour modifier son titre, son texte, ses images, ses liens, ses couleurs et ses cartes.
+- Enregistrez en brouillon, prévisualisez, puis publiez pour remplacer la page en ligne.
+- Pour garder le contenu original, conservez le bloc **Contenu actuel du site**. Si vous le supprimez, la page est reconstruite avec les blocs CMS que vous avez créés.
+
+La migration `database/migration_cms.sql` doit être importée une seule fois après `database/schema.sql` si la table `site_pages` n'existe pas encore. Les pages personnalisées sont enregistrées dans `site_pages`.

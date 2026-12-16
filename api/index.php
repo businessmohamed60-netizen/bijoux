@@ -18,7 +18,7 @@ $action = isset($_GET['action']) ? $_GET['action'] : '';
 $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body)) $body = [];
 
-$PUBLIC_ACTIONS = ['diamonds', 'diamond', 'login', 'me', 'signup', 'create_order', 'partner_tiers', 'partner_request'];
+$PUBLIC_ACTIONS = ['diamonds', 'diamond', 'login', 'me', 'signup', 'create_order', 'partner_tiers', 'partner_request', 'cms_pages'];
 
 try {
     if ($action !== 'signup' && !in_array($action, $PUBLIC_ACTIONS, true)) {
@@ -128,6 +128,43 @@ try {
             execute('UPDATE diamonds SET badge=?, old_price_eur=? WHERE stock_id=?', [$p['badge'], $p['old_price_eur'], $p['stock_id']]);
             if (isset($body['images_360']) && is_array($body['images_360'])) execute('UPDATE diamonds SET images_360=? WHERE stock_id=?', [json_encode(array_slice($body['images_360'], 0, 72)), $p['stock_id']]);
             json_response(['ok' => true]);
+            break;
+
+        case 'cms_pages':
+            $slug = isset($_GET['slug']) ? trim((string)$_GET['slug']) : '';
+            if ($slug !== '') {
+                $rows = fetch_all("SELECT id,title,slug,status,blocks,updated_at FROM site_pages WHERE slug=? AND status='published' LIMIT 1", [$slug]);
+            } else {
+                require_admin($mysqli);
+                $rows = fetch_all('SELECT id,title,slug,status,blocks,updated_at FROM site_pages ORDER BY updated_at DESC');
+            }
+            foreach ($rows as &$page) {
+                $page['id'] = (int)$page['id'];
+                $page['blocks'] = json_decode($page['blocks'], true) ?: [];
+            }
+            unset($page);
+            json_response($rows);
+            break;
+
+        case 'cms_save_page':
+            require_admin($mysqli);
+            $title = trim((string)($body['title'] ?? ''));
+            $slug = trim((string)($body['slug'] ?? ''));
+            $status = (string)($body['status'] ?? 'draft');
+            $blocks = $body['blocks'] ?? null;
+            if ($title === '' || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) || !is_array($blocks) || !in_array($status, ['draft','published'], true)) {
+                json_response(['error' => 'invalid_page'], 400);
+            }
+            $json = json_encode(array_slice($blocks, 0, 100), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $id = (int)($body['id'] ?? 0);
+            if ($id > 0) {
+                execute('UPDATE site_pages SET title=?, slug=?, status=?, blocks=? WHERE id=?', [$title, $slug, $status, $json, $id]);
+            } else {
+                execute('INSERT INTO site_pages (title,slug,status,blocks) VALUES (?,?,?,?)', [$title, $slug, $status, $json]);
+                global $mysqli;
+                $id = (int)$mysqli->insert_id;
+            }
+            json_response(['ok' => true, 'id' => $id]);
             break;
 
         case 'delete_diamond':

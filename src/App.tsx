@@ -19,6 +19,10 @@ import { JournalPage } from '@/pages/JournalPage';
 import { PhilosophyPage } from '@/pages/PhilosophyPage';
 import { MerchantPage } from '@/pages/MerchantPage';
 import { AdminPage } from '@/pages/AdminPage';
+import { CmsPublicPage, CmsPageOrFallback } from '@/pages/AdminCms';
+import { useParams } from 'react-router-dom';
+
+function CmsRoute() { const { slug = '' } = useParams(); return <CmsPublicPage slug={slug} />; }
 
 export default function App() {
   return (
@@ -29,19 +33,20 @@ export default function App() {
           <div className="min-h-screen bg-[#f8f6f0] flex flex-col">
             <Seo />
             <Header />
-            <main className="flex-1">
+            <main className="flex-1 dv-content">
               <Routes>
                 <Route path="/" element={<HomePage />} />
-                <Route path="/collection" element={<CollectionPage />} />
+                <Route path="/collection" element={<CmsPageOrFallback slug="collection"><CollectionPage /></CmsPageOrFallback>} />
                 <Route path="/diamond/:stockId" element={<DiamondDetailPage />} />
-                <Route path="/creer-votre-bijou" element={<CreateJewelryPage />} />
-                <Route path="/guide" element={<GuidePage />} />
-                <Route path="/journal" element={<JournalPage />} />
-                <Route path="/philosophie" element={<PhilosophyPage />} />
-                <Route path="/devenir-marchand" element={<MerchantPage />} />
+                <Route path="/creer-votre-bijou" element={<CmsPageOrFallback slug="creer-votre-bijou"><CreateJewelryPage /></CmsPageOrFallback>} />
+                <Route path="/guide" element={<CmsPageOrFallback slug="guide"><GuidePage /></CmsPageOrFallback>} />
+                <Route path="/journal" element={<CmsPageOrFallback slug="journal"><JournalPage /></CmsPageOrFallback>} />
+                <Route path="/philosophie" element={<CmsPageOrFallback slug="philosophie"><PhilosophyPage /></CmsPageOrFallback>} />
+                <Route path="/devenir-marchand" element={<CmsPageOrFallback slug="devenir-marchand"><MerchantPage /></CmsPageOrFallback>} />
                 <Route path="/admin" element={<AdminPage />} />
-                <Route path="/faq" element={<FaqPage />} />
-                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/page/:slug" element={<CmsRoute />} />
+                <Route path="/faq" element={<CmsPageOrFallback slug="faq"><FaqPage /></CmsPageOrFallback>} />
+                <Route path="/contact" element={<CmsPageOrFallback slug="contact"><ContactPage /></CmsPageOrFallback>} />
                 <Route path="/commander" element={<CheckoutPage />} />
                 <Route path="*" element={<HomePage />} />
               </Routes>
