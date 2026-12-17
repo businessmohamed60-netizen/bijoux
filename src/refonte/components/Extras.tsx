@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Gem, Mail, MapPin, MessageCircle, Send, X } from 'lucide-react';
 import { Kicker, Reveal } from './Collection';
-import { articles, cities, faqs } from './data';
+import { useHomeContent, sendContact, subscribeNewsletter } from '../content';
 
 export function Parcours() {
   const items = [
@@ -63,7 +63,7 @@ export function Philosophie() {
           </Reveal>
         </div>
         <Reveal delay={.1} className="relative rounded-[30px] overflow-hidden h-[480px] sm:h-[560px] shadow-[0_30px_70px_rgba(7,27,18,.22)]">
-          <motion.img src="/bijoux-diamvero.webp" alt="Femme portant des bijoux DIAM’VERO au quotidien" style={{ y }} className="absolute inset-0 w-full h-[118%] object-cover -top-[9%]" />
+          <motion.img src="/images/woman-jewelry.jpg" alt="Femme portant des bijoux DIAM’VERO au quotidien" style={{ y }} className="absolute inset-0 w-full h-[118%] object-cover -top-[9%]" />
           <span className="absolute inset-0 bg-gradient-to-t from-forest-950/55 via-transparent to-transparent" />
           <span className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-cream-50">
             <span><span className="block text-[10px] tracking-[0.28em] uppercase text-gold-300">Le luxe de choisir autrement</span><span className="block font-display text-2xl mt-1">Des bijoux à vivre, chaque jour.</span></span>
@@ -76,6 +76,7 @@ export function Philosophie() {
 }
 
 export function Journal() {
+  const { articles } = useHomeContent();
   const [open, setOpen] = useState<number | null>(null);
   return (
     <section id="journal" className="bg-cream-100 py-20 sm:py-24 scroll-mt-28">
@@ -119,6 +120,7 @@ export function Journal() {
 }
 
 export function Villes() {
+  const { cities } = useHomeContent();
   const row = [...cities, ...cities, ...cities, ...cities];
   return (
     <section className="bg-forest-950 py-16 overflow-hidden marquee-paused">
@@ -146,13 +148,16 @@ export function Villes() {
 }
 
 export function FaqContact() {
+  const { faqs } = useHomeContent();
   const [open, setOpen] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [formErr, setFormErr] = useState('');
   const [email, setEmail] = useState('');
   const [nlDone, setNlDone] = useState(false);
   const [nlErr, setNlErr] = useState('');
   const [sent, setSent] = useState(false);
-  const [form, setForm] = useState({ name: '', subject: 'Choisir un diamant', message: '' });
-  const submitNl = (e: React.FormEvent) => { e.preventDefault(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setNlErr('Merci d’entrer un e-mail valide.'); return; } setNlErr(''); setNlDone(true); };
+  const [form, setForm] = useState({ name: '', email: '', subject: 'Choisir un diamant', message: '' });
+  const submitNl = (e: React.FormEvent) => { e.preventDefault(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setNlErr('Merci d’entrer un e-mail valide.'); return; } setNlErr(''); subscribeNewsletter(email).then(() => setNlDone(true)).catch(() => setNlErr('Inscription impossible pour le moment, merci de réessayer.')); };
   return (
     <section id="faq" className="bg-cream-50 py-20 sm:py-24 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-14">
@@ -193,15 +198,17 @@ export function FaqContact() {
               <button onClick={() => setSent(false)} className="mt-5 underline underline-offset-4 text-gold-300 text-sm">Envoyer un autre message</button>
             </motion.div>
           ) : (
-            <form onSubmit={e => { e.preventDefault(); if (form.name.trim() && form.message.trim()) setSent(true); }} className="mt-6 bg-white border border-cream-200 rounded-[24px] p-6 sm:p-7 space-y-3.5 shadow-[0_14px_36px_rgba(7,27,18,.06)]">
+            <form onSubmit={e => { e.preventDefault(); if (!form.name.trim() || !form.message.trim() || sending) return; setSending(true); setFormErr(''); sendContact({ ...form, source: 'form' }).then(() => setSent(true)).catch(() => setFormErr('Envoi impossible pour le moment. Vérifiez votre e-mail et réessayez.')).finally(() => setSending(false)); }} className="mt-6 bg-white border border-cream-200 rounded-[24px] p-6 sm:p-7 space-y-3.5 shadow-[0_14px_36px_rgba(7,27,18,.06)]">
               <div className="grid sm:grid-cols-2 gap-3.5">
                 <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Votre nom" className="w-full bg-cream-50 border border-cream-200 rounded-xl px-4 py-3.5 outline-none focus:border-gold-500 text-sm" />
                 <select value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} className="w-full bg-cream-50 border border-cream-200 rounded-xl px-4 py-3.5 outline-none focus:border-gold-500 text-sm cursor-pointer">
                   <option>Choisir un diamant</option><option>Créer un bijou sur mesure</option><option>Certification IGI</option><option>Livraison & délais</option><option>Devenir marchand</option>
                 </select>
               </div>
+              <input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="Votre e-mail" className="w-full bg-cream-50 border border-cream-200 rounded-xl px-4 py-3.5 outline-none focus:border-gold-500 text-sm" />
               <textarea required rows={4} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} placeholder="Votre message — une forme, un budget, une envie…" className="w-full bg-cream-50 border border-cream-200 rounded-xl px-4 py-3.5 outline-none focus:border-gold-500 text-sm resize-none" />
-              <button className="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-forest-900 text-cream-50 text-[12px] tracking-[0.18em] uppercase rounded-full px-8 py-4 hover:bg-gold-500 hover:text-forest-950 transition-all">Envoyer <Send size={13} /></button>
+              <button disabled={sending} className="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-forest-900 text-cream-50 text-[12px] tracking-[0.18em] uppercase rounded-full px-8 py-4 hover:bg-gold-500 hover:text-forest-950 transition-all disabled:opacity-60">{sending ? 'Envoi…' : 'Envoyer'} <Send size={13} /></button>
+              {formErr && <p className="text-[12px] text-red-600">{formErr}</p>}
             </form>
           )}
           <div className="mt-6 bg-gradient-to-br from-forest-800 to-forest-950 rounded-[24px] p-6 sm:p-7 text-cream-50 relative overflow-hidden">
@@ -224,6 +231,12 @@ export function FaqContact() {
   );
 }
 
+const FOOTER_LINKS: Record<string, string> = {
+  'Incolores · Lab Grown': '/collection?activeTab=Colorless', 'Fancy Color · Lab Grown': '/collection', 'Jaunes': '/collection?colors=Yellow', 'Roses': '/collection?colors=Pink',
+  'Chocolat & Champagne': '/collection?colors=Brown', 'Noirs': '/collection?colors=Black', 'Créer votre bijou': '/creer-votre-bijou', 'Le guide des 4C': '/guide',
+  'La Certification': '/guide#certification', 'Le Journal': '/journal', 'Philosophie': '/philosophie', 'FAQ': '/faq', 'Devenez marchand': '/devenir-marchand', 'Contact': '/contact',
+};
+
 export function Footer() {
   const cols: [string, string[]][] = [
     ['Collections', ['Incolores · Lab Grown', 'Fancy Color · Lab Grown', 'Jaunes', 'Roses', 'Chocolat & Champagne', 'Noirs']],
@@ -235,7 +248,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid lg:grid-cols-[1.3fr_repeat(3,1fr)] gap-10">
           <div>
-            <div className="rounded-[18px] overflow-hidden border border-gold-500/25 w-[240px]"><img src="/logo-diamvero.webp" alt="DIAM’VERO Fine Jewelry" className="w-full h-auto block" /></div>
+            <div className="rounded-[18px] overflow-hidden border border-gold-500/25 w-[240px]"><img src="/images/orig/logo.webp" alt="DIAM’VERO Fine Jewelry" className="w-full h-auto block" /></div>
             <p className="mt-5 text-[13.5px] font-light text-cream-100/65 leading-relaxed max-w-sm">Maison de haute joaillerie en diamants de laboratoire — pierres certifiées IGI, cultivées par les technologies CVD et HPHT et façonnées par nos ateliers italiens.</p>
             <p className="mt-4 inline-flex items-center gap-2 text-[11px] tracking-[0.18em] uppercase text-gold-300"><MessageCircle size={13} /> Parler à un conseiller · 7 j/7</p>
           </div>
@@ -243,7 +256,7 @@ export function Footer() {
             <div key={h}>
               <h4 className="text-[11px] tracking-[0.28em] uppercase text-gold-400">{h}</h4>
               <ul className="mt-4 space-y-2.5">
-                {links.map(l => <li key={l}><a href="#collection" className="text-[13.5px] font-light text-cream-100/70 hover:text-gold-300 hover:pl-1 transition-all">{l}</a></li>)}
+                {links.map(l => <li key={l}><a href={FOOTER_LINKS[l] ?? '#collection'} className="text-[13.5px] font-light text-cream-100/70 hover:text-gold-300 hover:pl-1 transition-all">{l}</a></li>)}
               </ul>
             </div>
           ))}

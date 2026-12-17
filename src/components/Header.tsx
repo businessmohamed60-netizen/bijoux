@@ -39,14 +39,12 @@ export function Header() {
     { to: '/journal', label: t('navJournal') },
     { to: '/philosophie', label: t('navPhilosophy') },
     { to: '/devenir-marchand', label: t('navMerchant') },
-    { to: '/faq', label: t('fFaq') },
-    { to: '/contact', label: t('navContact') },
   ];
 
   return (
-    <header className="sticky top-0 z-40 dv-header">
+    <header className="sticky top-0 z-40">
       <div className="bg-[#071b12]/[.97] backdrop-blur-xl border-b border-[#d7b56d]/25 shadow-[0_8px_30px_rgba(7,27,18,0.16)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-[82px] gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-[76px] gap-3">
           <button
             className="lg:hidden p-2.5 -ml-2.5 text-[#f4e7c3] hover:text-white"
             onClick={() => setMobileOpen((v) => !v)}
@@ -56,10 +54,10 @@ export function Header() {
           </button>
 
           <Link to="/" className="flex items-center shrink-0">
-            <img src="/logo-diamvero.webp" alt="DIAM'VERO Fine Jewelry" width={640} height={330} className="h-[54px] sm:h-[68px] w-auto object-contain" />
+            <img src="/logo-diamvero.webp" alt="DIAM'VERO Fine Jewelry" width={640} height={330} className="h-[52px] sm:h-[66px] w-auto rounded-md" />
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-4 mx-auto">
+          <nav className="hidden xl:flex items-center gap-7 mx-auto">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.to}

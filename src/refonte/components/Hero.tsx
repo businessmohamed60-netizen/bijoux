@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, Award, BadgeCheck, ChevronDown, Gem, Handshake, MapPin, Truck } from 'lucide-react';
-type Lang = 'fr' | 'en' | 'it';
+import type { Lang } from './Header';
 
 const heroT: Record<Lang, any> = {
   fr: { pill:'Diamants certifiés IGI · CVD & HPHT', kicker:'DIAM’VERO · Diamants de laboratoire', title:['L’écrin italien','des diamants','d’exception et de la','joaillerie personnalisée'], sub:'Cultivés en laboratoire selon les procédés CVD et HPHT, nos diamants possèdent les mêmes propriétés physiques, chimiques et optiques qu’un diamant naturel — et sont certifiés par l’IGI, référence mondiale de la gemmologie.', cta1:'Découvrir les diamants', cta2:'Créer votre bijou', d1:'Pierres certifiées', d2:'Savoir-faire italien', scroll:'Découvrir' },
@@ -42,14 +42,14 @@ export default function Hero({ lang }: { lang: Lang }) {
   return (
     <section id="haut" ref={ref} className="relative bg-forest-900 text-cream-50 overflow-hidden">
       <motion.div style={{ y: imgY, scale: imgScale }} className="absolute inset-0" onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); mx.set(((e.clientX - r.left) / r.width - .5) * 14); my.set(((e.clientY - r.top) / r.height - .5) * 10); }}>
-        <motion.img src="/bijoux-diamvero.webp" alt="Joaillerie DIAM’VERO sur velours émeraude" className="w-full h-full object-cover object-[72%_center]" initial={{ scale: 1.12, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }} />
+        <motion.img src="/images/orig/bijoux.webp" alt="Joaillerie DIAM’VERO sur velours émeraude" className="w-full h-full object-cover object-[72%_center]" initial={{ scale: 1.12, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }} />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-950/82 to-forest-950/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-forest-950 via-transparent to-forest-950/40" />
       <span className="absolute inset-0 pointer-events-none" aria-hidden>
         {sparkles.map((s, i) => (<motion.span key={i} className="absolute bg-gold-300 rotate-45 twinkle" style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }} />))}
       </span>
-      <motion.div style={{ opacity: fade, x: sx, y: sy }} className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-24 pb-16 lg:pt-28 lg:pb-24 min-h-[100svh] flex flex-col justify-center">
+      <motion.div style={{ opacity: fade, x: sx, y: sy }} className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-44 pb-16 lg:pt-52 lg:pb-24 min-h-[100svh] flex flex-col justify-center">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .35, duration: .7 }} className="inline-flex w-fit items-center gap-2 rounded-full border border-gold-400/45 bg-white/5 backdrop-blur px-4 py-1.5 text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-gold-300">
           <span className="w-1.5 h-1.5 rounded-full bg-gold-400 pulse-dot" /> {T.pill || 'Diamants certifiés IGI · CVD & HPHT'}
         </motion.div>

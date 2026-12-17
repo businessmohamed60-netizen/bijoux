@@ -1,29 +1,19 @@
-import { useMemo, useState } from 'react';
-import Collection from '@/refonte/Collection';
-import { SurMesure, Bijoutier, Pourquoi, Science, Guide4C } from '@/refonte/Maison';
-import { Parcours, Philosophie, Journal, Villes, FaqContact } from '@/refonte/Extras';
-import Hero from '@/refonte/Hero';
-import type { Diamond } from '@/refonte/data';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import Refonte from '@/refonte/App';
 
+/** Page d'accueil = contenu de la refonte. Le menu et le pied de page (communs à tout le site) sont dans RefonteShell. */
 export function HomePage() {
-  const [selection, setSelection] = useState<Diamond[]>([]);
-  const [search, setSearch] = useState('');
-  const selected = useMemo(() => selection.map((d) => d.id), [selection]);
-  const toggle = (d: Diamond) => setSelection((prev) => prev.some((x) => x.id === d.id) ? prev.filter((x) => x.id !== d.id) : [...prev, d]);
-  return (
-    <div className="refonte-home">
-      <Hero lang="fr" />
-      <Collection selected={selected} onToggle={toggle} search={search} />
-      <SurMesure />
-      <Bijoutier />
-      <Pourquoi />
-      <Science />
-      <Guide4C />
-      <Parcours />
-      <Philosophie />
-      <Journal />
-      <Villes />
-      <FaqContact />
-    </div>
-  );
+  const { hash } = useLocation();
+  // Arrivée depuis une autre page avec une ancre (/#collection) : on descend jusqu'à la section
+  useEffect(() => {
+    if (!hash) return;
+    let n = 0;
+    const t = setInterval(() => {
+      const el = document.getElementById(hash.slice(1));
+      if (el || ++n > 20) { clearInterval(t); el?.scrollIntoView(); }
+    }, 100);
+    return () => clearInterval(t);
+  }, [hash]);
+  return <Refonte />;
 }

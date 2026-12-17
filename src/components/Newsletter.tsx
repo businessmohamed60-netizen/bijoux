@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { useT } from '@/lib/useT';
+import { subscribeNewsletter } from '@/refonte/content';
 
 export function Newsletter() {
   const { t } = useT();
@@ -12,7 +13,7 @@ export function Newsletter() {
     if (!email.includes('@')) return;
     setState('loading');
     try {
-      await new Promise((r) => setTimeout(r, 600));
+      await subscribeNewsletter(email);
       setState('done');
     } catch {
       setState('idle');

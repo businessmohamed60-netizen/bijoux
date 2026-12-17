@@ -1,0 +1,35 @@
+/* Page « Philosophie » — styles propres à la page (ex-index.css Tailwind 4). */
+
+/* Grain photographique très léger */
+.philo .grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 160px 160px;
+}
+
+@keyframes philo-marquee { to { transform: translateX(-50%); } }
+.philo .marquee-track { animation: philo-marquee 42s linear infinite; }
+
+@keyframes philo-scroll-cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(260%); }
+}
+.philo .scroll-cue { animation: philo-scroll-cue 2.2s ease-in-out infinite; }
+
+/* Les ancres (#quotidien…) ne passent pas sous le menu fixe du site */
+.philo section[id] { scroll-margin-top: 6.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .philo .marquee-track, .philo .scroll-cue { animation: none; }
+}
+
+/* Parité Tailwind 4 → 3 : translate/scale sont des propriétés indépendantes en TW4, alors qu'en TW3
+   elles passent par `transform`, que Framer Motion écrase (parallaxe des images). */
+.philo .-translate-y-\[6\%\] { transform: none; translate: 0 -6%; }
+.philo .-scale-x-100 { transform: none; scale: -1 1; }

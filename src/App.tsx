@@ -2,11 +2,11 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { CartProvider } from '@/lib/cart';
 import { AuthProvider } from '@/lib/auth';
 import { LangProvider } from '@/lib/i18n';
+import { RefonteShell } from '@/refonte/Shell';
+import { HomeContentProvider } from '@/refonte/content';
+import '@/refonte/refonte.css';
 import { Seo } from '@/components/Seo';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
 import { InstallApp } from '@/components/InstallApp';
-import { CartDrawer } from '@/components/CartDrawer';
 import { HomePage } from '@/pages/HomePage';
 import { CollectionPage } from '@/pages/CollectionPage';
 import { DiamondDetailPage } from '@/pages/DiamondDetailPage';
@@ -16,7 +16,7 @@ import { CheckoutPage } from '@/pages/CheckoutPage';
 import { CreateJewelryPage } from '@/pages/CreateJewelryPage';
 import { GuidePage } from '@/pages/GuidePage';
 import { JournalPage } from '@/pages/JournalPage';
-import { PhilosophyPage } from '@/pages/PhilosophyPage';
+import { PhilosophyPage } from '@/philosophie/PhilosophiePage';
 import { MerchantPage } from '@/pages/MerchantPage';
 import { AdminPage } from '@/pages/AdminPage';
 import { CmsPublicPage, CmsPageOrFallback } from '@/pages/AdminCms';
@@ -32,10 +32,9 @@ export default function App() {
           <CartProvider>
           <div className="min-h-screen bg-[#f8f6f0] flex flex-col">
             <Seo />
-            <Header />
-            <main className="flex-1 dv-content">
+            <HomeContentProvider><RefonteShell>
               <Routes>
-                <Route path="/" element={<HomePage />} />
+                <Route path="/" element={<CmsPageOrFallback slug="accueil"><HomePage /></CmsPageOrFallback>} />
                 <Route path="/collection" element={<CmsPageOrFallback slug="collection"><CollectionPage /></CmsPageOrFallback>} />
                 <Route path="/diamond/:stockId" element={<DiamondDetailPage />} />
                 <Route path="/creer-votre-bijou" element={<CmsPageOrFallback slug="creer-votre-bijou"><CreateJewelryPage /></CmsPageOrFallback>} />
@@ -50,9 +49,7 @@ export default function App() {
                 <Route path="/commander" element={<CheckoutPage />} />
                 <Route path="*" element={<HomePage />} />
               </Routes>
-            </main>
-            <Footer />
-            <CartDrawer />
+            </RefonteShell></HomeContentProvider>
             <InstallApp />
           </div>
           </CartProvider>

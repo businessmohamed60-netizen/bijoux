@@ -7,7 +7,7 @@ export function Footer() {
   const { t } = useT();
 
   return (
-    <footer className="dv-footer bg-[#071b12] text-stone-300 mt-24">
+    <footer className="bg-stone-900 text-stone-300 mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
         <div>
           <img src="/logo-diamvero.webp" alt="DIAM'VERO Fine Jewelry" width={640} height={330} loading="lazy" className="w-52 h-auto rounded-md mb-4" />
@@ -50,7 +50,7 @@ export function Footer() {
           <ul className="space-y-3 text-sm">
             <li className="flex items-center gap-2">
               <Mail size={15} className="text-stone-500" />
-              <a href="mailto:support@diamvero.com" className="hover:text-white transition-colors">support@diamvero.com</a>
+              <a href="mailto:contact@diamvero.com" className="hover:text-white transition-colors">support@diamvero.com</a>
             </li>
             <li className="flex items-center gap-2">
               <Phone size={15} className="text-stone-500" />

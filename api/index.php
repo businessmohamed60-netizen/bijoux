@@ -4,6 +4,7 @@
 // À téléverser dans public_html/api/ avec config.php
 // ============================================================
 require __DIR__ . '/config.php';
+require_once __DIR__ . '/mail.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -18,7 +19,7 @@ $action = isset($_GET['action']) ? $_GET['action'] : '';
 $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body)) $body = [];
 
-$PUBLIC_ACTIONS = ['diamonds', 'diamond', 'login', 'me', 'signup', 'create_order', 'partner_tiers', 'partner_request', 'cms_pages'];
+$PUBLIC_ACTIONS = ['diamonds', 'diamond', 'login', 'me', 'signup', 'create_order', 'partner_tiers', 'partner_request', 'cms_pages', 'site_content', 'contact_send', 'newsletter_subscribe'];
 
 try {
     if ($action !== 'signup' && !in_array($action, $PUBLIC_ACTIONS, true)) {
@@ -30,6 +31,7 @@ try {
     }
 
     require __DIR__ . '/partner.php';
+    require __DIR__ . '/home.php';
 
     switch ($action) {
         case 'diamonds':

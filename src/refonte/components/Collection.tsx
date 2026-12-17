@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, BadgeCheck, Check, Plus, RotateCw, SlidersHorizontal, Sparkles, X } from 'lucide-react';
-import { diamonds, shapes, fancyColors, fmt, type Diamond } from './data';
+import { shapes, fancyColors, fmt, type Diamond } from '../lib/data';
+import { useLiveDiamonds } from '../liveDiamonds';
 import Gem from './Gem';
 
 export function Kicker({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
@@ -49,6 +50,7 @@ function DiamondCard({ d, i, selected, onToggle, onOpen }: { d: Diamond; i: numb
 }
 
 export default function Collection({ selected, onToggle, search }: { selected: string[]; onToggle: (d: Diamond) => void; search: string }) {
+  const { diamonds, loading, error } = useLiveDiamonds();
   const [universe, setUniverse] = useState<'tous' | 'incolore' | 'fancy'>('tous');
   const [shape, setShape] = useState('Toutes');
   const [minCarat, setMinCarat] = useState(0);
@@ -66,7 +68,7 @@ export default function Collection({ selected, onToggle, search }: { selected: s
     if (sort === 'desc') list = [...list].sort((a, b) => b.price - a.price);
     if (sort === 'carat') list = [...list].sort((a, b) => b.carat - a.carat);
     return list;
-  }, [universe, shape, minCarat, sort, search]);
+  }, [diamonds, universe, shape, minCarat, sort, search]);
   const quick = (u: typeof universe, s = 'Toutes', c = 0) => { setUniverse(u); setShape(s); setMinCarat(c); document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' }); };
   const pill = (active: boolean) => `rounded-full px-4 py-2 text-[11px] tracking-[0.14em] uppercase border transition-all whitespace-nowrap ${active ? 'bg-forest-900 text-gold-300 border-forest-900' : 'bg-white text-forest-800 border-cream-200 hover:border-gold-500 hover:text-forest-950'}`;
   return (
@@ -121,8 +123,13 @@ export default function Collection({ selected, onToggle, search }: { selected: s
             {["Ovale", "Coussin", "Ronde", "Poire"].map(s => <button key={s} className={pill(shape === s)} onClick={() => setShape(shape === s ? 'Toutes' : s)}>{s}</button>)}
           </div>
 
-          <p className="mt-4 text-[12px] tracking-[0.16em] uppercase text-forest-700/60">{filtered.length} diamant{filtered.length > 1 ? 's' : ''}{search && <> pour « {search} »</>}</p>
-          {filtered.length === 0 ? (
+          <p className="mt-4 text-[12px] tracking-[0.16em] uppercase text-forest-700/60">{loading ? 'Chargement du catalogue…' : <>{filtered.length} diamant{filtered.length > 1 ? 's' : ''}</>}{search && <> pour « {search} »</>}</p>
+          {loading ? null : error ? (
+            <div className="mt-10 bg-white rounded-[28px] border border-dashed border-gold-500/60 p-12 text-center">
+              <p className="font-display text-2xl text-forest-950">Impossible de charger le catalogue.</p>
+              <button onClick={() => window.location.reload()} className="mt-4 underline underline-offset-4 text-forest-800">Réessayer</button>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="mt-10 bg-white rounded-[28px] border border-dashed border-gold-500/60 p-12 text-center">
               <Gem shape="Ovale" size={70} uid="empty" />
               <p className="font-display text-2xl mt-4 text-forest-950">Aucun diamant ne correspond à ces critères.</p>
@@ -148,7 +155,7 @@ export default function Collection({ selected, onToggle, search }: { selected: s
           </Reveal>
           <div className="mt-12 flex flex-col md:flex-row gap-5 md:h-[440px]">
             <button onClick={() => quick('incolore')} className="group relative flex-1 hover:flex-[1.6] transition-[flex] duration-700 ease-out rounded-[30px] overflow-hidden min-h-[280px] text-left">
-              <img src="/bijoux-diamvero.webp" alt="Diamant incolore sur velours émeraude" className="absolute inset-0 w-full h-full object-cover object-[68%_center] group-hover:scale-105 transition-transform duration-[1400ms]" />
+              <img src="/images/orig/bijoux.webp" alt="Diamant incolore sur velours émeraude" className="absolute inset-0 w-full h-full object-cover object-[68%_center] group-hover:scale-105 transition-transform duration-[1400ms]" />
               <span className="absolute inset-0 bg-gradient-to-t from-forest-950/92 via-forest-950/25 to-transparent" />
               <span className="relative block p-7 sm:p-9 mt-auto md:absolute md:bottom-0">
                 <span className="text-[10px] tracking-[0.3em] uppercase text-gold-300">Notre signature</span>
@@ -158,7 +165,7 @@ export default function Collection({ selected, onToggle, search }: { selected: s
               </span>
             </button>
             <button onClick={() => quick('fancy')} className="group relative flex-1 hover:flex-[1.6] transition-[flex] duration-700 ease-out rounded-[30px] overflow-hidden min-h-[280px] text-left">
-              <img src="/bijoux-diamvero.webp" alt="Diamant Fancy Color porté" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1400ms]" />
+              <img src="/images/woman-jewelry.jpg" alt="Diamant Fancy Color porté" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1400ms]" />
               <span className="absolute inset-0 bg-gradient-to-t from-forest-950/92 via-forest-950/25 to-transparent" />
               <span className="relative block p-7 sm:p-9 mt-auto md:absolute md:bottom-0">
                 <span className="text-[10px] tracking-[0.3em] uppercase text-gold-300">Couleur · Rare</span>
@@ -220,7 +227,7 @@ export default function Collection({ selected, onToggle, search }: { selected: s
                 <p className="text-[10px] tracking-[0.26em] uppercase text-gold-600">Réf. {openD.ref} · IGI certifié</p>
                 <h3 className="font-display text-3xl mt-2 text-forest-950">{openD.shape} <em className="text-forest-700">{openD.carat.toFixed(2).replace('.', ',')} ct</em></h3>
                 <dl className="mt-5 space-y-2.5 text-sm">
-                  {[['Couleur', openD.color], ['Pureté', openD.clarity], ['Taille', openD.cut], ['Polissage', 'Excellent'], ['Symétrie', 'Très bien'], ['Mesures', openD.measure], ['Origine', `Laboratoire · ${openD.tech}`]].map(([k, v]) => (
+                  {[['Couleur', openD.color], ['Pureté', openD.clarity], ['Taille', openD.cut], ['Polissage', openD.polish ?? '—'], ['Symétrie', openD.symmetry ?? '—'], ['Mesures', openD.measure], ['Origine', openD.tech]].map(([k, v]) => (
                     <div key={k} className="flex justify-between border-b border-dashed border-cream-200 pb-2"><dt className="text-forest-700/70">{k}</dt><dd className="font-medium text-forest-950">{v}</dd></div>
                   ))}
                 </dl>

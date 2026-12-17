@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Mail, Phone, MapPin, Clock, Send, Check, Loader2 } from 'lucide-react';
 import { useT } from '@/lib/useT';
+import { sendContact } from '@/refonte/content';
 
 export function ContactPage() {
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
@@ -10,7 +11,8 @@ export function ContactPage() {
     e.preventDefault();
     setState('loading');
     try {
-      await new Promise((r) => setTimeout(r, 700));
+      const f = new FormData(e.currentTarget);
+      await sendContact({ source: 'form', name: String(f.get('name') ?? ''), email: String(f.get('email') ?? ''), subject: String(f.get('subject') ?? ''), message: String(f.get('message') ?? '') });
       setState('done');
     } catch {
       setState('error');
@@ -29,7 +31,7 @@ export function ContactPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 lg:grid-cols-5 gap-10">
         <div className="lg:col-span-2 space-y-6">
           {[
-            { icon: Mail, titleKey: 'cEmail', line1: 'support@diamvero.com', line2Key: 'cReply' },
+            { icon: Mail, titleKey: 'cEmail', line1: 'contact@diamvero.com', line2Key: 'cReply' },
             { icon: Phone, titleKey: 'cWhatsapp', line1: '+33 (0)1 84 60 12 47', line2Key: 'cHours' },
             { icon: MapPin, titleKey: 'cShowroom', line1: '12 rue de la Paix, 75002 Paris', line2Key: 'fShowroom' },
             { icon: Clock, titleKey: 'cAppointment', line1Key: 'cAppointmentText', line2Key: 'cVisio' },
@@ -61,16 +63,16 @@ export function ContactPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label htmlFor="name" className="text-xs uppercase tracking-[0.14em] text-stone-500 block mb-2">{t('cName')}</label>
-                  <input id="name" required className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400" />
+                  <input id="name" name="name" required className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400" />
                 </div>
                 <div>
                   <label htmlFor="email" className="text-xs uppercase tracking-[0.14em] text-stone-500 block mb-2">{t('cEmail')}</label>
-                  <input id="email" type="email" required className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400" />
+                  <input id="email" name="email" type="email" required className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400" />
                 </div>
               </div>
               <div>
                 <label htmlFor="subject" className="text-xs uppercase tracking-[0.14em] text-stone-500 block mb-2">{t('cSubject')}</label>
-                <select id="subject" className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400">
+                <select id="subject" name="subject" className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400">
                   <option>Question sur un diamant</option>
                   <option>Création joaillière sur mesure</option>
                   <option>Prendre rendez-vous</option>
@@ -79,7 +81,7 @@ export function ContactPage() {
               </div>
               <div>
                 <label htmlFor="message" className="text-xs uppercase tracking-[0.14em] text-stone-500 block mb-2">{t('cMessage')}</label>
-                <textarea id="message" required rows={5} className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400" />
+                <textarea id="message" name="message" required rows={5} className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400" />
               </div>
               {state === 'error' && (
                 <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">

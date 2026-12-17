@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Award, BookOpen, Flame, Gem, PenTool, FlaskConical, ShieldCheck, Sparkles, Truck, Eye } from 'lucide-react';
 import { Kicker, Reveal } from './Collection';
 import GemSvg from './Gem';
-import { fmt } from './data';
+import { fmt } from '../lib/data';
 
 const steps = [
   { n:'01', title:'Votre vision, notre expertise, votre devis', text:'Partagez votre projet : nos gemmologues vous conseillent et vous adressent un devis détaillé, sans engagement.', icon: Eye },
@@ -20,7 +20,7 @@ export function SurMesure() {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         <Reveal className="relative order-2 lg:order-1">
           <motion.div initial={{ clipPath: 'inset(0 0 100% 0 round 30px)' }} whileInView={{ clipPath: 'inset(0 0 0% 0 round 30px)' }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }} className="rounded-[30px] overflow-hidden shadow-[0_30px_70px_rgba(7,27,18,.22)]">
-            <img src="/bijoux-diamvero.webp" alt="Atelier de joaillerie — création sur mesure" className="w-full h-[420px] sm:h-[510px] object-cover" />
+            <img src="/images/atelier.jpg" alt="Atelier de joaillerie — création sur mesure" className="w-full h-[420px] sm:h-[510px] object-cover" />
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: .5 }} className="absolute -bottom-6 left-5 right-5 sm:left-auto sm:right-[-18px] sm:w-[300px] bg-forest-900 text-cream-50 rounded-[22px] p-5 shadow-2xl border border-gold-500/30">
             <AnimatePresence mode="wait">
@@ -66,7 +66,7 @@ export function Bijoutier() {
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1fr_1.15fr] gap-12 items-center">
         <Reveal className="relative">
           <div className="rounded-[30px] overflow-hidden border border-gold-500/25 shadow-[0_30px_70px_rgba(0,0,0,.45)]">
-            <motion.img src="/diamant-diamvero.webp" alt="Le bijoutier DIAM’VERO dans son atelier" className="w-full h-[440px] object-cover object-[38%_center]" initial={{ scale: 1.16 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }} />
+            <motion.img src="/images/orig/diamant.webp" alt="Le bijoutier DIAM’VERO dans son atelier" className="w-full h-[440px] object-cover object-[38%_center]" initial={{ scale: 1.16 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }} />
           </div>
           <motion.span initial={{ rotate: -14, opacity: 0 }} whileInView={{ rotate: -6, opacity: 1 }} viewport={{ once: true }} transition={{ delay: .5, type: 'spring', stiffness: 90 }} className="absolute -top-5 -right-2 sm:right-6 bg-gold-500 text-forest-950 rounded-2xl px-4 py-3 shadow-xl flex items-center gap-2.5">
             <Gem size={18} /><span className="text-[11px] tracking-[0.16em] uppercase font-medium leading-tight">La DIAM’VERO<br />Bijouterie & gemmologie</span>
@@ -154,7 +154,7 @@ export function Science() {
           </div>
           <Reveal delay={.1} className="relative">
             <div className="rounded-[30px] overflow-hidden shadow-[0_28px_60px_rgba(7,27,18,.2)]">
-              <img src="/diamant-diamvero.webp" alt="Diamant brut et lumière" className="w-full h-[460px] object-cover" />
+              <img src="/images/loose.jpg" alt="Diamant brut et lumière" className="w-full h-[460px] object-cover" />
             </div>
             <motion.div animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }} className="absolute -bottom-6 -left-2 sm:left-8 bg-forest-900 text-cream-50 rounded-[20px] px-6 py-5 shadow-2xl border border-gold-500/30 flex items-center gap-4">
               <GemSvg shape="Ronde" size={52} uid="sci" />
@@ -164,7 +164,7 @@ export function Science() {
         </div>
         <Reveal delay={.12} className="mt-20 grid md:grid-cols-2 gap-6 items-stretch">
           <figure className="group relative rounded-[28px] overflow-hidden shadow-[0_24px_54px_rgba(7,27,18,.22)] border border-gold-500/30">
-            <img src="/diamant-diamvero.webp" alt="Macro d’un diamant tenu en pince : le numéro IGI 6475829103 est gravé au laser sur la ceinture du diamant" className="w-full h-full min-h-[280px] object-cover group-hover:scale-[1.04] transition-transform duration-[1400ms]" />
+            <img src="/images/igi-engraving.jpg" alt="Macro d’un diamant tenu en pince : le numéro IGI 6475829103 est gravé au laser sur la ceinture du diamant" className="w-full h-full min-h-[280px] object-cover group-hover:scale-[1.04] transition-transform duration-[1400ms]" />
             <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest-950/92 via-forest-950/55 to-transparent px-6 pt-12 pb-5 text-cream-50">
               <span className="block text-[10px] tracking-[0.26em] uppercase text-gold-300">Le numéro, gravé dans la pierre</span>
               <span className="block font-display text-[22px] leading-snug mt-1">« IGI 6475829103 » — lisible sur la ceinture, sous grossissement.</span>

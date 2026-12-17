@@ -90,7 +90,7 @@ export function SmartAdvisor({ diamonds }: { diamonds: Diamond[] }) {
         wish.carat ? `${wish.carat} ct` : '', wish.budget ? `${t.budget} ${wish.budget} €` : '',
       ].filter(Boolean).join(' · ')
     : '';
-  const mail = `mailto:support@diamvero.com?subject=${encodeURIComponent("DIAM'VERO – " + t.yours)}&body=${encodeURIComponent(
+  const mail = `mailto:contact@diamvero.com?subject=${encodeURIComponent("DIAM'VERO – " + t.yours)}&body=${encodeURIComponent(
     `${text}\n\n${summary}\n${picks.map((d) => d.stock_id).join(', ')}`
   )}`;
 

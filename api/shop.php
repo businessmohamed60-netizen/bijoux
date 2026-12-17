@@ -19,6 +19,7 @@ if ($action === 'create_order') {
     }
     execute('INSERT INTO orders (reference,full_name,email,phone,message,items,total_eur) VALUES (?,?,?,?,?,?,?)',
         [$ref, mb_substr($name, 0, 120), $email, mb_substr((string)($body['phone'] ?? ''), 0, 40), mb_substr((string)($body['message'] ?? ''), 0, 2000), json_encode($items, JSON_UNESCAPED_UNICODE), $total]);
+    notify_contact("[Commande] $ref — $total €", "Nouvelle demande de commande $ref\n\nClient : $name\nE-mail : $email\nTéléphone : " . (string)($body['phone'] ?? '') . "\nTotal : $total €\n\nMessage :\n" . (string)($body['message'] ?? '') . "\n", $email);
     json_response(['ok' => true], 201);
 }
 

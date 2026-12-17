@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap');
+
+/* Styles de la refonte d'accueil, repris de son index.css.
+   Les règles globales (body, scrollbar, gold-text, range) sont limitées à l'accueil
+   pour ne pas modifier les autres pages du site. */
+
+html.refonte-page { scroll-behavior: smooth; }
+html.refonte-page body { font-family: 'Jost', system-ui, sans-serif; background: #fbf8f1; color: #071b12; overflow-x: hidden; }
+html.refonte-page ::selection { background: #c9a86a; color: #071b12; }
+html.refonte-page ::-webkit-scrollbar { width: 10px; }
+html.refonte-page ::-webkit-scrollbar-track { background: #071b12; }
+html.refonte-page ::-webkit-scrollbar-thumb { background: #14503a; border-radius: 8px; border: 2px solid #071b12; }
+html.refonte-page ::-webkit-scrollbar-thumb:hover { background: #c9a86a; }
+
+.refonte .gold-text {
+  background: linear-gradient(105deg, #9c7c46 0%, #e8cf9f 35%, #c9a86a 55%, #f3e3bb 75%, #a9884e 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine-text 6s linear infinite;
+}
+@keyframes shine-text { to { background-position: 200% center; } }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 38s linear infinite; }
+.animate-marquee-slow { animation: marquee 60s linear infinite; }
+.marquee-paused:hover .animate-marquee, .marquee-paused:hover .animate-marquee-slow { animation-play-state: paused; }
+
+@keyframes twinkle { 0%,100% { opacity: .1; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.25) rotate(45deg); } }
+.twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.floaty { animation: floaty 6s ease-in-out infinite; }
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 22s linear infinite; }
+
+@keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 rgba(201,168,106,.55); } 70% { box-shadow: 0 0 0 9px rgba(201,168,106,0); } 100% { box-shadow: 0 0 0 0 rgba(201,168,106,0); } }
+.pulse-dot { animation: pulse-dot 2s infinite; }
+
+.gem-shine { position: relative; overflow: hidden; }
+.gem-shine::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 48%, rgba(255,255,255,.9) 52%, transparent 70%);
+  transform: translateX(-130%); transition: transform 1s ease;
+  pointer-events: none;
+}
+.gem-shine:hover::after { transform: translateX(130%); }
+
+.refonte input[type="range"] { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 99px; background: linear-gradient(to right, #14503a, #c9a86a); outline: none; }
+.refonte input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: #071b12; border: 3px solid #c9a86a; cursor: pointer; box-shadow: 0 4px 14px rgba(7,27,18,.35);
+}
+.refonte input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #071b12; border: 3px solid #c9a86a; cursor: pointer; }
+
+/* ---- Parité Tailwind 4 → Tailwind 3 ----------------------------------------------------------
+   La refonte a été conçue avec Tailwind 4, où translate/scale/rotate sont des propriétés CSS
+   indépendantes. En Tailwind 3 elles passent toutes par `transform`, que Framer Motion écrase :
+   le menu déroulant perdrait son centrage et les survols seraient ignorés. On rétablit donc le
+   comportement de Tailwind 4, uniquement dans la refonte. */
+.refonte .transition, .refonte .transition-transform { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, translate, scale, rotate, filter, backdrop-filter; }
+.refonte .rotate-45 { transform: none; rotate: 45deg; }
+.refonte .rotate-180 { transform: none; rotate: 180deg; }
+.refonte .translate-y-2 { transform: none; translate: 0 .5rem; }
+.refonte .translate-x-1\.5 { transform: none; translate: .375rem 0; }
+.refonte .-translate-x-1\/2 { transform: none; translate: -50% 0; }
+.refonte .scale-110 { transform: none; scale: 1.1; }
+.refonte .scale-\[1\.04\] { transform: none; scale: 1.04; }
+.refonte .backdrop-blur-sm { --tw-backdrop-blur: blur(8px); }
+@media (hover: hover) {
+  .refonte .hover\:-translate-y-0\.5:hover { transform: none; translate: 0 -.125rem; }
+  .refonte .hover\:-translate-y-1\.5:hover { transform: none; translate: 0 -.375rem; }
+  .refonte .hover\:-translate-y-2:hover { transform: none; translate: 0 -.5rem; }
+  .refonte .hover\:scale-105:hover { transform: none; scale: 1.05; }
+  .refonte .group:hover .group-hover\:scale-105 { transform: none; scale: 1.05; }
+  .refonte .group:hover .group-hover\:scale-108 { transform: none; scale: 1.08; }
+  .refonte .group:hover .group-hover\:scale-110 { transform: none; scale: 1.1; }
+  .refonte .group:hover .group-hover\:scale-\[1\.04\] { transform: none; scale: 1.04; }
+  .refonte .group:hover .group-hover\:translate-y-0 { transform: none; translate: 0 0; }
+  .refonte .group:hover .group-hover\:translate-x-1\.5 { transform: none; translate: .375rem 0; }
+  .refonte .group:hover .group-hover\:rotate-\[20deg\] { transform: none; rotate: 20deg; }
+  .refonte .group:hover .group-hover\:rotate-\[15deg\] { transform: none; rotate: 15deg; }
+  .refonte .group:hover .group-hover\:-rotate-6 { transform: none; rotate: -6deg; }
+  .refonte .group:hover .group-hover\:-rotate-3 { transform: none; rotate: -3deg; }
+}
+
+/* Tailwind 4 : `leading-*` l'emporte toujours sur l'interligne d'un `text-*` responsive (sm:text-base…).
+   En Tailwind 3 c'est l'inverse, d'où ces règles de parité. */
+.refonte .leading-none { line-height: 1; }
+.refonte .leading-snug { line-height: 1.375; }
+.refonte .leading-tight { line-height: 1.25; }
+.refonte .leading-relaxed { line-height: 1.625; }
+.refonte .leading-\[0\.8\] { line-height: .8; }
+.refonte .leading-\[1\.02\] { line-height: 1.02; }
+.refonte .leading-\[1\.05\] { line-height: 1.05; }
+.refonte .leading-\[1\.08\] { line-height: 1.08; }
