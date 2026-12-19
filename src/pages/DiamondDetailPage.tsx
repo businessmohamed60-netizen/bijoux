@@ -45,6 +45,8 @@ export function DiamondDetailPage() {
   const navigate = useNavigate();
   const { diamonds: all } = useDiamonds();
 
+  useEffect(() => { window.scrollTo(0, 0); }, [stockId]);
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -151,14 +153,14 @@ export function DiamondDetailPage() {
   ];
 
   return (
-    <div className={`max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 ${sold ? '' : 'pb-28 lg:pb-8'}`}>
-      <Link to="/collection" className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-stone-500 hover:text-stone-900 transition-colors mb-5 sm:mb-8 py-1.5">
+    <div className={`bg-gradient-to-b from-cream-50 to-white max-w-none ${sold ? '' : 'pb-28 lg:pb-8'}`}>
+      <Link to="/collection" className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 flex w-full items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-stone-500 hover:text-stone-900 transition-colors mb-5 sm:mb-8 py-1.5">
         <ChevronLeft size={15} /> {t('backToCollection')}
       </Link>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-14">
         {/* Gallery + 360° viewer */}
-        <div className="-mx-4 sm:mx-0 relative max-sm:[&>div:last-child]:rounded-none">
+        <div className="-mx-4 sm:mx-0 relative lg:self-start lg:sticky lg:top-24 rounded-[28px] overflow-hidden shadow-[0_30px_80px_-30px_rgba(7,27,18,.45)] ring-1 ring-[#d7b56d]/40">
           {!sold && (
             <span className="absolute z-10 top-3 left-4 sm:left-3 inline-flex items-center gap-1.5 bg-[#071b12]/85 backdrop-blur text-[#e6ca8b] text-[10px] uppercase tracking-[0.16em] rounded-full px-3.5 py-2 pointer-events-none">
               <Gem size={12} /> {t('pdpUnique')}
@@ -168,16 +170,16 @@ export function DiamondDetailPage() {
         </div>
 
         {/* Details */}
-        <div>
+        <div className="lg:pt-2">
           <p className="text-[11px] uppercase tracking-[0.2em] text-stone-500">
             Réf. {diamond.stock_id} · {t('certLabel')} {diamond.certificate_lab} n° {diamond.certificate_number}
           </p>
-          <h1 className="font-serif text-[2rem] leading-[1.1] md:text-4xl text-stone-900 mt-3">
+          <h1 className="font-serif text-[2.4rem] leading-[1.05] md:text-6xl text-[#10271d] mt-3">
             {displayName}
           </h1>
 
           <div className="mt-5 flex items-baseline flex-wrap gap-x-3 gap-y-1">
-            <p className="text-3xl text-stone-900 font-medium">{formatPrice(diamond.price_eur)}</p>
+            <p className="text-4xl md:text-5xl text-[#10271d] font-serif">{formatPrice(diamond.price_eur)}</p>
             {saving > 0 && (
               <>
                 <s className="text-base text-stone-400">{formatPrice(oldPrice)}</s>
@@ -192,7 +194,7 @@ export function DiamondDetailPage() {
           {/* 4C at a glance */}
           <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {keyFacts.map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-white border border-stone-200 px-3.5 py-3">
+              <div key={label} className="rounded-2xl bg-[#10271d] border border-[#d7b56d]/30 px-4 py-4 [&_p:first-child]:!text-[#d7b56d] [&_p:last-child]:!text-white">
                 <p className="text-[10px] uppercase tracking-[0.16em] text-stone-500">{label}</p>
                 <p className="mt-1 text-sm text-stone-900 capitalize leading-snug">{value}</p>
               </div>
@@ -280,7 +282,7 @@ export function DiamondDetailPage() {
       </div>
 
       {/* How it works */}
-      <section className="mt-14">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-16">
         <h2 className="font-serif text-2xl md:text-3xl text-stone-900 mb-6">{t('pdpHowTitle')}</h2>
         <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {steps.map(({ icon: Icon, title, text }, i) => (
@@ -299,7 +301,7 @@ export function DiamondDetailPage() {
       </section>
 
       {/* Advisor + bespoke */}
-      <section className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-3xl border border-stone-200 bg-white p-7">
           <MessageCircle size={22} strokeWidth={1.5} className="text-[#b89b67] mb-3" />
           <h3 className="font-serif text-2xl text-stone-900">{t('pdpAskTitle')}</h3>
@@ -320,7 +322,7 @@ export function DiamondDetailPage() {
 
       {/* Similar diamonds */}
       {similar.length > 0 && (
-        <section className="mt-14">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-16 pb-12">
           <h2 className="font-serif text-2xl md:text-3xl text-stone-900 mb-6">{t('pdpSimilar')}</h2>
           <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0">
             {similar.map((d) => (

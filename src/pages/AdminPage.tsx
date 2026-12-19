@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, Lock, Plus, Pencil, Trash2, X, Check, LogOut, Gem, Copy, Download } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { apiGet, apiPost, ApiError } from '@/lib/api';
-import { formatPrice } from '@/lib/format';
+import { formatUSD as formatPrice } from '@/lib/currency';
 import type { Diamond } from '@/lib/types';
 import { AdminPartners } from '@/pages/AdminPartners';
 import { Shop, Upload360 } from '@/pages/AdminShop';
@@ -268,7 +268,7 @@ function DiamondForm({ initial, copy, onClose, onSaved }: { initial: Diamond | n
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Input label="Prix (€)" value={form.price_eur} onChange={set('price_eur')} type="number" required />
+            <Input label="Prix (USD)" value={form.price_eur} onChange={set('price_eur')} type="number" required />
             <Input label="Laboratoire" value={form.certificate_lab} onChange={set('certificate_lab')} />
             <Input label="N° de certificat" value={form.certificate_number} onChange={set('certificate_number')} required />
           </div>
@@ -295,7 +295,7 @@ function DiamondForm({ initial, copy, onClose, onSaved }: { initial: Diamond | n
                 {Object.entries(BADGE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </div>
-            <Input label="Ancien prix barré (€), pour une remise" value={form.old_price_eur} onChange={set('old_price_eur')} type="number" />
+            <Input label="Ancien prix barré (USD), pour une remise" value={form.old_price_eur} onChange={set('old_price_eur')} type="number" />
           </div>
 
           <Upload360 frames={form.images_360} onChange={(images_360) => setForm((f) => ({ ...f, images_360 }))} />

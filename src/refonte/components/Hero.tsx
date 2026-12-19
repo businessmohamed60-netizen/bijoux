@@ -1,13 +1,31 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, Award, BadgeCheck, ChevronDown, Gem, Handshake, MapPin, Truck } from 'lucide-react';
 import type { Lang } from './Header';
+import { GemSide } from './Gem';
+import { HERO_GLINTS, HERO_IMG } from '../lib/heroGlints';
 
 const heroT: Record<Lang, any> = {
   fr: { pill:'Diamants certifiés IGI · CVD & HPHT', kicker:'DIAM’VERO · Diamants de laboratoire', title:['L’écrin italien','des diamants','d’exception et de la','joaillerie personnalisée'], sub:'Cultivés en laboratoire selon les procédés CVD et HPHT, nos diamants possèdent les mêmes propriétés physiques, chimiques et optiques qu’un diamant naturel — et sont certifiés par l’IGI, référence mondiale de la gemmologie.', cta1:'Découvrir les diamants', cta2:'Créer votre bijou', d1:'Pierres certifiées', d2:'Savoir-faire italien', scroll:'Découvrir' },
   en: { title:['The Italian','fine jewelry house','of exceptional','lab-grown diamonds'], sub:'Grown in laboratories using CVD and HPHT processes, our diamonds share the exact physical, chemical and optical properties of a mined diamond — IGI-certified, the world’s gemological reference.', cta1:'Discover the diamonds', cta2:'Create your jewelry', d1:'Certified stones', d2:'Italian craftsmanship', scroll:'Discover' },
   it: { title:['L’écrin italiano','dei diamanti','d’eccezione e della','gioielleria personalizzata'], sub:'Coltivati in laboratorio con tecnologie CVD e HPHT, i nostri diamanti hanno le stesse proprietà di un diamante naturale — certificati IGI, riferimento mondiale della gemmologia.', cta1:'Scopri i diamanti', cta2:'Crea il tuo gioiello', d1:'Pietre certificate', d2:'Artigianato italiano', scroll:'Scopri' },
 };
+
+
+/** Boîte qui reproduit exactement le « object-cover / object-position 72 % centre » de la photo,
+ *  pour que halo et éclats restent collés aux diamants quel que soit l'écran. */
+const RATIO = HERO_IMG.w / HERO_IMG.h;
+const W_ = `max(100cqw, calc(100cqh * ${RATIO}))`;
+const H_ = `max(100cqh, calc(100cqw / ${RATIO}))`;
+const coverBox: React.CSSProperties = { position: 'absolute', width: W_, height: H_, left: `calc((100cqw - ${W_}) * .72)`, top: `calc((100cqh - ${H_}) * .5)` };
+
+/** Petits diamants taillés qui flottent et scintillent : [gauche %, haut %, taille px, durée s, décalage s] */
+const FLOATERS: [number, number, number, number, number][] = [
+  [8, 18, 16, 5.2, 0], [15, 62, 11, 4.4, -1.2], [24, 30, 9, 6.0, -2.4], [31, 80, 14, 5.6, -3.1],
+  [43, 14, 12, 4.8, -.8], [49, 58, 8, 5.0, -4.0], [57, 28, 18, 6.2, -1.9], [64, 74, 12, 4.6, -2.8],
+  [72, 12, 14, 5.4, -3.6], [79, 46, 10, 4.2, -.4], [86, 22, 20, 6.4, -2.2], [91, 68, 13, 5.0, -4.4],
+  [95, 36, 9, 4.6, -1.5], [38, 44, 7, 4.0, -3.3],
+];
 
 function Counter({ to, suffix = '', prefix = '', decimals = 0 }: { to: number; suffix?: string; prefix?: string; decimals?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -32,7 +50,6 @@ export default function Hero({ lang }: { lang: Lang }) {
   const fade = useTransform(scrollYProgress, [0, .7], [1, 0]);
   const mx = useMotionValue(0); const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 50, damping: 18 }); const sy = useSpring(my, { stiffness: 50, damping: 18 });
-  const sparkles = useMemo(() => Array.from({ length: 26 }, (_, i) => ({ left: 8 + ((i * 37) % 86), top: 12 + ((i * 53) % 72), size: 3 + (i % 4) * 2, delay: (i % 9) * .35 })), []);
   const trusts = [
     { icon: BadgeCheck, title: 'Diamant certifié', text: 'Le numéro du certificat IGI est gravé au laser dans chaque diamant.' },
     { icon: Award, title: 'Expertise gemmologique', text: 'Chaque pierre contrôlée à la loupe avant d’entrer au catalogue.' },
@@ -42,12 +59,30 @@ export default function Hero({ lang }: { lang: Lang }) {
   return (
     <section id="haut" ref={ref} className="relative bg-forest-900 text-cream-50 overflow-hidden">
       <motion.div style={{ y: imgY, scale: imgScale }} className="absolute inset-0" onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); mx.set(((e.clientX - r.left) / r.width - .5) * 14); my.set(((e.clientY - r.top) / r.height - .5) * 10); }}>
-        <motion.img src="/images/orig/bijoux.webp" alt="Joaillerie DIAM’VERO sur velours émeraude" className="w-full h-full object-cover object-[72%_center]" initial={{ scale: 1.12, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }} />
+        <motion.img src="/images/orig/bijoux.webp" alt="Joaillerie DIAM’VERO sur velours émeraude" className="w-full h-full object-cover object-[72%_center] hero-photo" initial={{ scale: 1.12, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }} />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-950/82 to-forest-950/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-forest-950 via-transparent to-forest-950/40" />
-      <span className="absolute inset-0 pointer-events-none" aria-hidden>
-        {sparkles.map((s, i) => (<motion.span key={i} className="absolute bg-gold-300 rotate-45 twinkle" style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }} />))}
+      {/* ✦ Brillance extrême : halo, feu arc-en-ciel et éclats calés sur les vrais diamants de la photo */}
+      <motion.div style={{ y: imgY, scale: imgScale }} className="hero-fx absolute inset-0 pointer-events-none" aria-hidden>
+        <motion.div style={coverBox} initial={{ scale: 1.12, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}>
+          <img src="/images/orig/bijoux-glow.webp" alt="" className="hero-layer hero-bloom" />
+          <div className="hero-layer hero-mask hero-fire"><i /></div>
+          <img src="/images/orig/bijoux-core.webp" alt="" className="hero-layer hero-core" />
+          <div className="hero-layer hero-mask hero-sweep"><i /></div>
+          {HERO_GLINTS.map(([x, y, size, dur, delay], i) => (
+            <span key={i} className="glint" style={{ left: `${(x / HERO_IMG.w) * 100}%`, top: `${(y / HERO_IMG.h) * 100}%`, ['--s' as any]: `max(${size * 4}px, ${size * 1.25}cqw)`, ['--t' as any]: `${dur}s`, ['--d' as any]: `${delay}s` }}>
+              <i className="g-h" /><i className="g-v" /><i className="g-c" />
+            </span>
+          ))}
+        </motion.div>
+      </motion.div>
+      <span className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
+        {FLOATERS.map(([l, t, size, dur, delay], i) => (
+          <span key={i} className="floater" style={{ left: `${l}%`, top: `${t}%`, ['--t' as any]: `${dur}s`, ['--d' as any]: `${delay}s` }}>
+            <GemSide size={size} uid={`fl${i}`} />
+          </span>
+        ))}
       </span>
       <motion.div style={{ opacity: fade, x: sx, y: sy }} className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-44 pb-16 lg:pt-52 lg:pb-24 min-h-[100svh] flex flex-col justify-center">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .35, duration: .7 }} className="inline-flex w-fit items-center gap-2 rounded-full border border-gold-400/45 bg-white/5 backdrop-blur px-4 py-1.5 text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-gold-300">

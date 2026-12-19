@@ -42,9 +42,9 @@ const SHAPES = [
 ];
 
 const T = {
-  fr: { title: 'Décrivez le bijou dont vous rêvez', hint: 'Exemple : bague de fiançailles en or blanc, diamant rose ovale, 3 carats, budget 8000 €', go: 'Composer mon bijou', yours: 'Votre création', stone: 'diamant', any: 'au choix', budget: 'budget pierre', over: 'Aucune pierre dans ce budget. Voici les plus accessibles.', near: 'Aucune pierre ne réunit tous vos critères. Voici les plus proches.', none: 'Aucune pierre disponible pour le moment.', send: "Demander le devis à l'atelier", note: 'Les prix affichés concernent la pierre seule ; la monture est chiffrée sur devis.' },
-  en: { title: 'Describe the jewel you have in mind', hint: 'Example: engagement ring in white gold, oval pink diamond, 3 carats, budget €8000', go: 'Design my jewel', yours: 'Your design', stone: 'diamond', any: 'open', budget: 'stone budget', over: 'No stone within this budget. Here are the most affordable.', near: 'No stone meets every wish. Here are the closest.', none: 'No stone available at the moment.', send: 'Request a quote from the workshop', note: 'Prices shown are for the stone only; the setting is quoted separately.' },
-  it: { title: 'Descrivi il gioiello che sogni', hint: 'Esempio: anello di fidanzamento in oro bianco, diamante rosa ovale, 3 carati, budget 8000 €', go: 'Crea il mio gioiello', yours: 'La tua creazione', stone: 'diamante', any: 'a scelta', budget: 'budget pietra', over: 'Nessuna pietra entro questo budget. Ecco le più accessibili.', near: 'Nessuna pietra soddisfa tutti i criteri. Ecco le più vicine.', none: 'Nessuna pietra disponibile al momento.', send: "Richiedi il preventivo all'atelier", note: 'I prezzi indicati riguardano solo la pietra; la montatura è su preventivo.' },
+  fr: { title: 'Décrivez le bijou dont vous rêvez', hint: 'Exemple : bague de fiançailles en or blanc, diamant rose ovale, 3 carats, budget 8000 $', go: 'Composer mon bijou', yours: 'Votre création', stone: 'diamant', any: 'au choix', budget: 'budget pierre', over: 'Aucune pierre dans ce budget. Voici les plus accessibles.', near: 'Aucune pierre ne réunit tous vos critères. Voici les plus proches.', none: 'Aucune pierre disponible pour le moment.', send: "Demander le devis à l'atelier", note: 'Les prix affichés concernent la pierre seule ; la monture est chiffrée sur devis.' },
+  en: { title: 'Describe the jewel you have in mind', hint: 'Example: engagement ring in white gold, oval pink diamond, 3 carats, budget $8000', go: 'Design my jewel', yours: 'Your design', stone: 'diamond', any: 'open', budget: 'stone budget', over: 'No stone within this budget. Here are the most affordable.', near: 'No stone meets every wish. Here are the closest.', none: 'No stone available at the moment.', send: 'Request a quote from the workshop', note: 'Prices shown are for the stone only; the setting is quoted separately.' },
+  it: { title: 'Descrivi il gioiello che sogni', hint: 'Esempio: anello di fidanzamento in oro bianco, diamante rosa ovale, 3 carati, budget 8000 $', go: 'Crea il mio gioiello', yours: 'La tua creazione', stone: 'diamante', any: 'a scelta', budget: 'budget pietra', over: 'Nessuna pietra entro questo budget. Ecco le più accessibili.', near: 'Nessuna pietra soddisfa tutti i criteri. Ecco le più vicine.', none: 'Nessuna pietra disponibile al momento.', send: "Richiedi il preventivo all'atelier", note: 'I prezzi indicati riguardano solo la pietra; la montatura è su preventivo.' },
 };
 
 function analyse(text: string) {
@@ -57,7 +57,7 @@ function analyse(text: string) {
   const k = rest.match(/(\d+(?:[.,]\d+)?)\s*k(?![a-z])/);
   const budget = k
     ? num(k) * 1000
-    : num(rest.match(new RegExp(amount + '\\s*(?:€|eur)')) ?? rest.match(new RegExp('(?:budget|max|moins de|under|meno di|€)\\D{0,6}' + amount)));
+    : num(rest.match(new RegExp(amount + '\\s*(?:\\$|€|usd|eur)')) ?? rest.match(new RegExp('(?:budget|max|moins de|under|meno di|€)\\D{0,6}' + amount)));
   const carat = num(rest.match(/(\d+(?:[.,]\d+)?)\s*(?:carat|ct\b)/));
   return { type: find(TYPES, rest), metal, color: find(COLORS, rest), shape: find(SHAPES, rest), budget, carat };
 }
@@ -87,7 +87,7 @@ export function SmartAdvisor({ diamonds }: { diamonds: Diamond[] }) {
     ? [
         wish.type?.label[lang], wish.metal?.label[lang],
         `${t.stone} ${wish.color?.label[lang] ?? t.any}, ${wish.shape?.label[lang] ?? t.any}`,
-        wish.carat ? `${wish.carat} ct` : '', wish.budget ? `${t.budget} ${wish.budget} €` : '',
+        wish.carat ? `${wish.carat} ct` : '', wish.budget ? `${t.budget} ${wish.budget} USD` : '',
       ].filter(Boolean).join(' · ')
     : '';
   const mail = `mailto:contact@diamvero.com?subject=${encodeURIComponent("DIAM'VERO – " + t.yours)}&body=${encodeURIComponent(

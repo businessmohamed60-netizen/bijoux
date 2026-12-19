@@ -121,7 +121,7 @@ export function RefonteShell({ children }: { children: ReactNode }) {
             <div ref={chatEnd} />
           </div>
           <div className="px-3.5 pb-1.5 flex flex-wrap gap-1.5">
-            {['Choisir une forme', 'Budget ≈ 2 000 €', 'Voir la certification IGI', 'Créer un bijou sur mesure'].map(c => <button key={c} onClick={() => sendMsg(c)} className="text-[11px] bg-cream-100 hover:bg-gold-500/25 border border-gold-500/40 rounded-full px-3 py-1.5 transition">{c}</button>)}
+            {['Choisir une forme', 'Budget ≈ 2 000 $', 'Voir la certification IGI', 'Créer un bijou sur mesure'].map(c => <button key={c} onClick={() => sendMsg(c)} className="text-[11px] bg-cream-100 hover:bg-gold-500/25 border border-gold-500/40 rounded-full px-3 py-1.5 transition">{c}</button>)}
           </div>
           <form onSubmit={e => { e.preventDefault(); sendMsg(draft); }} className="p-3.5 flex gap-2">
             <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Votre question…" className="flex-1 bg-white border border-cream-200 rounded-full px-4 py-3 text-sm outline-none focus:border-gold-500" />

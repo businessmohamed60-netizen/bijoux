@@ -1,3 +1,4 @@
+import { money } from '@/lib/currency';
 export type Diamond = {
   id: string; ref: string; shape: string; carat: number;
   color: string; clarity: string; cut: string; price: number;
@@ -57,4 +58,4 @@ export const faqs = [
   { q:'Puis-je créer un bijou autour d\'un diamant du catalogue ?', a:'C\'est notre spécialité. Choisissez votre pierre (ou laissez nos gemmologues vous aider), partagez votre vision, puis recevez croquis et validations 3D avant fabrication artisanale en Italie, en or 18K ou platine 950.' },
 ];
 
-export const fmt = (n: number) => n.toLocaleString('fr-FR') + ' €';
+export const fmt = money;

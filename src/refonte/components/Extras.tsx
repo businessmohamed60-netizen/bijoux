@@ -1,3 +1,4 @@
+import { useLang } from '@/lib/i18n';
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Gem, Mail, MapPin, MessageCircle, Send, X } from 'lucide-react';
@@ -237,7 +238,18 @@ const FOOTER_LINKS: Record<string, string> = {
   'La Certification': '/guide#certification', 'Le Journal': '/journal', 'Philosophie': '/philosophie', 'FAQ': '/faq', 'Devenez marchand': '/devenir-marchand', 'Contact': '/contact',
 };
 
+const FT: Record<string, [string, string]> = {
+  'Collections':['Collections','Collezioni'], 'Informations':['Information','Informazioni'], 'La Maison':['The House','La Maison'],
+  'Incolores · Lab Grown':['Colorless · Lab Grown','Incolori · Lab Grown'], 'Jaunes':['Yellow','Gialli'], 'Roses':['Pink','Rosa'], 'Chocolat & Champagne':['Chocolate & Champagne','Cioccolato e Champagne'], 'Noirs':['Black','Neri'],
+  'Créer votre bijou':['Create your jewellery','Crea il tuo gioiello'], 'Le guide des 4C':['The 4Cs guide','Guida dei 4C'], 'La Certification':['Certification','La certificazione'], 'Le Journal':['The Journal','Il Journal'], 'Philosophie':['Philosophy','Filosofia'],
+  'Devenez marchand':['Become a merchant','Diventa mercante'], 'Showroom sur rendez-vous':['Showroom by appointment','Showroom su appuntamento'], 'Livraison DHL/EPS partout dans le monde':['DHL/EPS delivery worldwide','Consegna DHL/EPS in tutto il mondo'], 'Délai de livraison : 7 à 14 jours':['Delivery time: 7 to 14 days','Consegna in 7–14 giorni'],
+  intro:['A fine jewellery house for lab-grown diamonds: IGI-certified stones, grown by CVD and HPHT and crafted by our partner workshops in Italy.','Maison di alta gioielleria con diamanti di laboratorio: pietre certificate IGI, coltivate con tecnologie CVD e HPHT e lavorate dai nostri laboratori partner in Italia.'],
+  advisor:['Talk to an advisor · 7 days a week','Parla con un consulente · 7 giorni su 7'], legal:['Legal notice · Terms · Privacy','Note legali · Condizioni · Privacy'], cert:['IGI-certified diamonds','Diamanti certificati IGI'],
+};
+
 export function Footer() {
+  const { lang } = useLang();
+  const f = (fr: string, key = fr) => (lang === 'fr' ? fr : FT[key]?.[lang === 'en' ? 0 : 1] ?? fr);
   const cols: [string, string[]][] = [
     ['Collections', ['Incolores · Lab Grown', 'Fancy Color · Lab Grown', 'Jaunes', 'Roses', 'Chocolat & Champagne', 'Noirs']],
     ['Informations', ['Créer votre bijou', 'Le guide des 4C', 'La Certification', 'Le Journal', 'Philosophie', 'FAQ']],
@@ -249,22 +261,22 @@ export function Footer() {
         <div className="grid lg:grid-cols-[1.3fr_repeat(3,1fr)] gap-10">
           <div>
             <div className="rounded-[18px] overflow-hidden border border-gold-500/25 w-[240px]"><img src="/images/orig/logo.webp" alt="DIAM’VERO Fine Jewelry" className="w-full h-auto block" /></div>
-            <p className="mt-5 text-[13.5px] font-light text-cream-100/65 leading-relaxed max-w-sm">Maison de haute joaillerie en diamants de laboratoire — pierres certifiées IGI, cultivées par les technologies CVD et HPHT et façonnées par nos ateliers italiens.</p>
-            <p className="mt-4 inline-flex items-center gap-2 text-[11px] tracking-[0.18em] uppercase text-gold-300"><MessageCircle size={13} /> Parler à un conseiller · 7 j/7</p>
+            <p className="mt-5 text-[13.5px] font-light text-cream-100/65 leading-relaxed max-w-sm">{f('Maison de haute joaillerie en diamants de laboratoire — pierres certifiées IGI, cultivées par les technologies CVD et HPHT et façonnées par nos ateliers italiens.', 'intro')}</p>
+            <p className="mt-4 inline-flex items-center gap-2 text-[11px] tracking-[0.18em] uppercase text-gold-300"><MessageCircle size={13} /> {f('Parler à un conseiller · 7 j/7', 'advisor')}</p>
           </div>
           {cols.map(([h, links]) => (
             <div key={h}>
-              <h4 className="text-[11px] tracking-[0.28em] uppercase text-gold-400">{h}</h4>
+              <h4 className="text-[11px] tracking-[0.28em] uppercase text-gold-400">{f(h)}</h4>
               <ul className="mt-4 space-y-2.5">
-                {links.map(l => <li key={l}><a href={FOOTER_LINKS[l] ?? '#collection'} className="text-[13.5px] font-light text-cream-100/70 hover:text-gold-300 hover:pl-1 transition-all">{l}</a></li>)}
+                {links.map(l => <li key={l}><a href={FOOTER_LINKS[l] ?? '#collection'} className="text-[13.5px] font-light text-cream-100/70 hover:text-gold-300 hover:pl-1 transition-all">{f(l)}</a></li>)}
               </ul>
             </div>
           ))}
         </div>
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] tracking-[0.14em] uppercase text-cream-100/45">
           <span>© 2026 DIAM’VERO · Fine Jewelry · Milano</span>
-          <span>Mentions légales · CGV · Confidentialité</span>
-          <span className="inline-flex items-center gap-1.5 text-gold-400/80"><Gem size={11} /> Diamants certifiés IGI · CVD & HPHT</span>
+          <span>{f('Mentions légales · CGV · Confidentialité', 'legal')}</span>
+          <span className="inline-flex items-center gap-1.5 text-gold-400/80"><Gem size={11} /> {f('Diamants certifiés IGI', 'cert')} · CVD & HPHT</span>
         </div>
       </div>
       <p className="font-display text-[13vw] leading-[0.8] text-center text-white/[0.045] font-semibold tracking-[0.06em] select-none pointer-events-none -mb-[3vw] mt-6">DIAM’VERO</p>

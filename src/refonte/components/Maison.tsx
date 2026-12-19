@@ -1,3 +1,5 @@
+import atelierImg from '@/assets/atelier.jpg';
+import { useLang } from '@/lib/i18n';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Award, BookOpen, Flame, Gem, PenTool, FlaskConical, ShieldCheck, Sparkles, Truck, Eye } from 'lucide-react';
@@ -12,15 +14,23 @@ const steps = [
   { n:'04', title:'Une livraison sereine', text:'Livraison DHL/EPS partout dans le monde, sécurisée et assurée, en 7 à 14 jours. Votre diamant, certifié IGI, prêt à briller.', icon: Truck },
 ];
 
+const SM = {
+  en: { steps: [['Your vision, our expertise, your quote','Share your project: our gemmologists advise you and send a detailed, no-obligation quote.'],['A perfected design','We produce sketches and 3D approvals until every detail feels like you.'],['Italian craftsmanship','Your piece is handmade in Italy by our partner jewellers, in 18K gold or platinum 950.'],['Delivery with peace of mind','Secure, insured DHL/EPS delivery worldwide in 7 to 14 days. Your IGI-certified diamond, ready to shine.']], kicker:'Bespoke jewellery', h:'A bespoke creation that ', em:'reflects your vision', cta:'Request a quote', note:'18K gold or platinum 950 · No-obligation quote' },
+  it: { steps: [['La tua visione, la nostra esperienza, il tuo preventivo','Condividi il tuo progetto: i nostri gemmologi ti consigliano e inviano un preventivo dettagliato, senza impegno.'],['Un design perfezionato','Realizziamo schizzi e approvazioni 3D finché ogni dettaglio ti rispecchia.'],['Artigianato italiano','Il tuo gioiello è fatto a mano in Italia dai nostri gioiellieri partner, in oro 18K o platino 950.'],['Una consegna serena','Consegna DHL/EPS in tutto il mondo, sicura e assicurata, in 7–14 giorni. Il tuo diamante certificato IGI, pronto a brillare.']], kicker:'Gioielleria su misura', h:'Una creazione su misura che ', em:'riflette la tua visione', cta:'Richiedi un preventivo', note:'Oro 18K o platino 950 · Preventivo senza impegno' },
+};
+
 export function SurMesure() {
+  const { lang } = useLang();
+  const c = lang === 'fr' ? null : SM[lang];
+  const list = steps.map((s, i) => (c ? { ...s, title: c.steps[i][0], text: c.steps[i][1] } : s));
   const [active, setActive] = useState(0);
-  const st = steps[active];
+  const st = list[active];
   return (
     <section id="sur-mesure" className="bg-cream-50 py-20 sm:py-28 scroll-mt-28 overflow-hidden">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         <Reveal className="relative order-2 lg:order-1">
           <motion.div initial={{ clipPath: 'inset(0 0 100% 0 round 30px)' }} whileInView={{ clipPath: 'inset(0 0 0% 0 round 30px)' }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }} className="rounded-[30px] overflow-hidden shadow-[0_30px_70px_rgba(7,27,18,.22)]">
-            <img src="/images/atelier.jpg" alt="Atelier de joaillerie — création sur mesure" className="w-full h-[420px] sm:h-[510px] object-cover" />
+            <img src={atelierImg} alt="Atelier de joaillerie — création sur mesure" className="w-full h-[420px] sm:h-[510px] object-cover" />
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: .5 }} className="absolute -bottom-6 left-5 right-5 sm:left-auto sm:right-[-18px] sm:w-[300px] bg-forest-900 text-cream-50 rounded-[22px] p-5 shadow-2xl border border-gold-500/30">
             <AnimatePresence mode="wait">
@@ -33,12 +43,12 @@ export function SurMesure() {
           </motion.div>
         </Reveal>
         <div className="order-1 lg:order-2 pb-16 lg:pb-0">
-          <Reveal><Kicker dark>Joaillerie sur mesure</Kicker>
-            <h2 className="font-display text-4xl sm:text-5xl leading-[1.08] mt-4 text-forest-950">Une création sur mesure qui <em className="text-forest-700">reflète votre vision</em></h2>
-            <p className="mt-5 text-forest-800/75 font-light leading-relaxed">Imaginez une création entièrement imaginée autour de votre vision, de votre diamant de laboratoire et de votre histoire. La Maison vous accompagne dans la création d’un bijou unique, conçu sur une page blanche et façonné selon vos moindres désirs.</p>
+          <Reveal><Kicker dark>{c?.kicker ?? 'Joaillerie sur mesure'}</Kicker>
+            <h2 className="font-display text-4xl sm:text-5xl leading-[1.08] mt-4 text-forest-950">{c?.h ?? 'Une création sur mesure qui '}<em className="text-forest-700">{c?.em ?? 'reflète votre vision'}</em></h2>
+            <p className="mt-5 text-forest-800/75 font-light leading-relaxed">{c ? (lang === 'en' ? 'Imagine a piece designed entirely around your vision, your lab-grown diamond and your story.' : 'Immagina un gioiello pensato interamente intorno alla tua visione, al tuo diamante di laboratorio e alla tua storia.') : 'Imaginez une création entièrement imaginée autour de votre vision, de votre diamant de laboratoire et de votre histoire. La Maison vous accompagne dans la création d’un bijou unique, conçu sur une page blanche et façonné selon vos moindres désirs.'}</p>
           </Reveal>
           <div className="mt-9 space-y-2.5">
-            {steps.map((s, i) => (
+            {list.map((s, i) => (
               <button key={s.n} onClick={() => setActive(i)} onMouseEnter={() => setActive(i)} className={`w-full flex items-center gap-4 rounded-2xl px-5 py-4 text-left border transition-all duration-300 ${active === i ? 'bg-forest-900 text-cream-50 border-forest-900 shadow-[0_16px_34px_rgba(7,27,18,.25)] translate-x-1.5' : 'bg-white border-cream-200 hover:border-gold-500'}`}>
                 <span className={`font-display text-2xl ${active === i ? 'gold-text font-semibold' : 'text-gold-600'}`}>{s.n}</span>
                 <span className="flex-1">
@@ -50,8 +60,8 @@ export function SurMesure() {
             ))}
           </div>
           <Reveal delay={.15} className="mt-8">
-            <a href="#contact" className="inline-flex items-center gap-2 bg-forest-900 text-cream-50 text-[12px] tracking-[0.18em] uppercase rounded-full px-7 py-4 hover:bg-gold-500 hover:text-forest-950 transition-all">Créer votre bijou <ArrowRight size={14} /></a>
-            <span className="ml-4 text-[12px] text-forest-700/70">Or 18K ou platine 950 · Devis sans engagement</span>
+            <a href="#contact" className="inline-flex items-center gap-2 bg-forest-900 text-cream-50 text-[12px] tracking-[0.18em] uppercase rounded-full px-7 py-4 hover:bg-gold-500 hover:text-forest-950 transition-all">{c?.cta ?? 'Créer votre bijou'} <ArrowRight size={14} /></a>
+            <span className="ml-4 text-[12px] text-forest-700/70">{c?.note ?? 'Or 18K ou platine 950 · Devis sans engagement'}</span>
           </Reveal>
         </div>
       </div>

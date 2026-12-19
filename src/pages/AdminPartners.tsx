@@ -29,7 +29,7 @@ export function AdminPartners() {
         {tiers.map((t) => (
           <div key={t.id} className="flex flex-wrap items-center gap-2">
             <span className="w-20">{t.name}</span>
-            dès <input type="number" value={t.min_amount} onChange={(e) => edit(t.id, 'min_amount', e.target.value)} className={input} /> €
+            dès <input type="number" value={t.min_amount} onChange={(e) => edit(t.id, 'min_amount', e.target.value)} className={input} /> USD
             <input type="number" value={t.discount_pct} onChange={(e) => edit(t.id, 'discount_pct', e.target.value)} className={input} /> %
             <button onClick={() => post('partner_tier_save', t)} className="bg-emerald-900 text-white rounded-lg px-3 py-1">Enregistrer</button>
           </div>
@@ -39,7 +39,7 @@ export function AdminPartners() {
         <h2 className="font-serif text-xl">Demandes ({rows.length})</h2>
         {rows.map((r) => (
           <div key={r.id} className="border-t pt-3">
-            <p><b>{r.company}</b> · {r.contact_name} · {r.country} · {r.investment} €</p>
+            <p><b>{r.company}</b> · {r.contact_name} · {r.country} · {r.investment} USD</p>
             <p>{r.email} · {r.phone}</p>
             {(r.address || r.city) && <p className="text-stone-600">{[r.address, r.city, r.country].filter(Boolean).join(', ')}</p>}
             <p className="text-stone-500">{r.message}</p>

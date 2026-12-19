@@ -1,7 +1,8 @@
+import { money } from '@/lib/currency';
 import { useMemo, useState } from 'react';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { Link, useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X, ChevronDown, LayoutGrid, List } from 'lucide-react';
+import { SlidersHorizontal, X, ChevronDown, LayoutGrid, List, BadgeCheck, Truck, ShieldCheck } from 'lucide-react';
 import { DiamondCard } from '@/components/DiamondCard';
 import { Newsletter } from '@/components/Newsletter';
 import { useDiamonds } from '@/lib/useDiamonds';
@@ -11,34 +12,35 @@ import type { Diamond } from '@/lib/types';
 
 function DiamondTable({ diamonds }: { diamonds: Diamond[] }) {
   const { t } = useT();
+  const th = 'px-5 py-4 text-[10px] uppercase tracking-[0.2em] text-gold-300 font-medium whitespace-nowrap';
   return (
-    <div className="overflow-x-auto rounded-2xl border border-stone-200">
+    <div className="overflow-x-auto rounded-[26px] border border-cream-200 bg-white shadow-[0_10px_36px_rgba(7,27,18,.06)]">
       <table className="w-full text-sm">
         <thead>
-          <tr className="bg-[#f3efe9] text-left">
-            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('shapes')}</th>
-            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('carats')}</th>
-            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('fancyColors')}</th>
-            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('clarityLabel')}</th>
-            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium">{t('specCut')}</th>
-            <th className="px-4 py-3.5 text-[11px] uppercase tracking-[0.14em] text-stone-600 font-medium text-right">{t('colPrice')}</th>
+          <tr className="bg-forest-900 text-left">
+            <th className={th}>{t('shapes')}</th>
+            <th className={th}>{t('carats')}</th>
+            <th className={th}>{t('fancyColors')}</th>
+            <th className={th}>{t('clarityLabel')}</th>
+            <th className={th}>{t('specCut')}</th>
+            <th className={`${th} text-right`}>{t('colPrice')}</th>
           </tr>
         </thead>
         <tbody>
           {diamonds.map((d) => (
-            <tr key={d.id} className="border-t border-stone-200 hover:bg-stone-50 transition-colors">
-              <td className="px-4 py-3">
-                <Link to={`/diamond/${d.stock_id}`} className="flex items-center gap-3 group">
-                  <img src={d.image_url ?? ''} alt="" loading="lazy" className="w-12 h-12 rounded-lg object-cover shrink-0" />
-                  <span className="capitalize text-stone-900 group-hover:underline underline-offset-4">{d.shape}</span>
+            <tr key={d.id} className="border-t border-cream-200 transition-colors hover:bg-cream-50">
+              <td className="px-5 py-3">
+                <Link to={`/diamond/${d.stock_id}`} className="group flex items-center gap-3">
+                  <img src={d.image_url ?? ''} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
+                  <span className="font-display text-xl text-forest-950 group-hover:text-forest-700">{SHAPES.find((x) => x.value === d.shape) ? t(SHAPES.find((x) => x.value === d.shape)!.key) : d.shape}</span>
                 </Link>
               </td>
-              <td className="px-4 py-3 text-stone-700 whitespace-nowrap">{formatCarat(d.carat)}</td>
-              <td className="px-4 py-3 text-stone-700">{d.intensity} {d.color}{d.overtone ? ` ${d.overtone}` : ''}</td>
-              <td className="px-4 py-3 text-stone-700">{d.clarity}</td>
-              <td className="px-4 py-3 text-stone-700">{d.cut}</td>
-              <td className="px-4 py-3 text-right whitespace-nowrap">
-                <Link to={`/diamond/${d.stock_id}`} className="font-medium text-stone-900 hover:underline underline-offset-4">
+              <td className="whitespace-nowrap px-5 py-3 text-forest-800">{formatCarat(d.carat)}</td>
+              <td className="px-5 py-3 text-forest-800">{d.color === 'Colorless' ? t('colorColorless') : `${d.intensity} ${COLOR_KEYS[d.color] ? t(COLOR_KEYS[d.color]) : d.color}`}{d.overtone ? ` ${OVERTONE_KEYS[d.overtone] ? t(OVERTONE_KEYS[d.overtone]) : d.overtone}` : ''}</td>
+              <td className="px-5 py-3 text-forest-800">{d.clarity}</td>
+              <td className="px-5 py-3 text-forest-800">{d.cut}</td>
+              <td className="whitespace-nowrap px-5 py-3 text-right">
+                <Link to={`/diamond/${d.stock_id}`} className="font-display text-xl font-semibold text-forest-950 hover:text-forest-700">
                   {formatPrice(d.price_eur)}
                 </Link>
               </td>
@@ -47,6 +49,32 @@ function DiamondTable({ diamonds }: { diamonds: Diamond[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="border-t border-cream-200 pt-6 first:border-0 first:pt-0">
+      <p className="mb-3.5 text-[10px] uppercase tracking-[0.24em] text-gold-600">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[11px] uppercase tracking-[0.1em] transition-all ${
+        active
+          ? 'border-forest-900 bg-forest-900 text-gold-300'
+          : 'border-cream-200 bg-white text-forest-800 hover:border-gold-500'
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -186,155 +214,103 @@ export function CollectionPage() {
     setParams(next, { replace: true });
   };
 
+  const numInput = 'w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2.5 text-sm text-forest-950 outline-none focus:border-gold-500';
+
   const filterPanel = (
-    <div className="space-y-7">
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('carats')}</p>
+    <div className="space-y-6">
+      <Section title={t('carats')}>
         <div className="flex items-center gap-3">
           <input
             type="number" min={MIN_CARAT} max={caratsMax} step="0.5"
             value={caratsMin}
             onChange={(e) => setParam('carats_min', e.target.value || null)}
-            className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"
-            aria-label="Carats minimum"
+            className={numInput}
+            aria-label={t('caratsMin')}
           />
-          <span className="text-stone-400 text-sm">–</span>
+          <span className="text-forest-700/50">–</span>
           <input
             type="number" min={caratsMin} max={MAX_CARAT} step="0.5"
             value={caratsMax}
             onChange={(e) => setParam('carats_max', e.target.value || null)}
-            className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"
-            aria-label="Carats maximum"
+            className={numInput}
+            aria-label={t('caratsMax')}
           />
         </div>
         <input
           type="range" min={MIN_CARAT} max={MAX_CARAT} step="0.5"
           value={caratsMax}
           onChange={(e) => setParam('carats_max', e.target.value)}
-          className="w-full mt-4 accent-stone-900"
-          aria-label="Carats maximum (curseur)"
+          className="mt-5 w-full"
+          aria-label={t('caratsMax')}
         />
-      </div>
+      </Section>
 
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('priceMax')}</p>
+      <Section title={t('priceMax')}>
         <input
           type="range" min={1000} max={MAX_PRICE} step={500}
           value={priceMax ?? MAX_PRICE}
           onChange={(e) => setParam('price_max', e.target.value === String(MAX_PRICE) ? null : e.target.value)}
-          className="w-full accent-stone-900"
+          className="w-full"
           aria-label={t('priceMax')}
         />
-        <p className="text-xs text-stone-600 mt-1.5">
-          {priceMax === null ? `≤ ${MAX_PRICE.toLocaleString('fr-FR')} €` : `≤ ${priceMax.toLocaleString('fr-FR')} €`}
-        </p>
-      </div>
+        <p className="mt-2.5 font-display text-xl text-forest-950">≤ {money(priceMax ?? MAX_PRICE)}</p>
+      </Section>
 
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('shapes')}</p>
+      <Section title={t('shapes')}>
         <div className="flex flex-wrap gap-2">
-          {SHAPES.map((s) => (
-            <button
-              key={s.value}
-              onClick={() => setParam('shapes', toggleIn(shapes, s.value).join(',') || null)}
-              className={`text-xs px-3.5 py-2 rounded-full border transition-colors ${
-                shapes.includes(s.value)
-                  ? 'bg-stone-900 text-white border-stone-900'
-                  : 'bg-white text-stone-700 border-stone-300 hover:border-stone-900'
-              }`}
-            >
-              {t(s.key)}
-            </button>
+          {SHAPES.map((sh) => (
+            <Chip key={sh.value} active={shapes.includes(sh.value)} onClick={() => setParam('shapes', toggleIn(shapes, sh.value).join(',') || null)}>
+              {t(sh.key)}
+            </Chip>
           ))}
         </div>
-      </div>
+      </Section>
 
       {tab === 'Colorless' ? (
         <>
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('colorGrade')}</p>
+          <Section title={t('colorGrade')}>
             <div className="flex flex-wrap gap-2">
               {COLORLESS_GRADES.map((g) => (
-                <button
-                  key={g}
-                  onClick={() => setParam('grades', toggleIn(grades, g).join(',') || null)}
-                  className={`text-xs px-3.5 py-2 rounded-full border transition-colors ${
-                    grades.includes(g)
-                      ? 'bg-stone-900 text-white border-stone-900'
-                      : 'bg-white text-stone-700 border-stone-300 hover:border-stone-900'
-                  }`}
-                >
-                  {g}
-                </button>
+                <Chip key={g} active={grades.includes(g)} onClick={() => setParam('grades', toggleIn(grades, g).join(',') || null)}>{g}</Chip>
               ))}
             </div>
-          </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('clarityLabel')}</p>
+          </Section>
+          <Section title={t('clarityLabel')}>
             <div className="flex flex-wrap gap-2">
               {CLARITIES.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setParam('clarities', toggleIn(clarities, c).join(',') || null)}
-                  className={`text-xs px-3.5 py-2 rounded-full border transition-colors ${
-                    clarities.includes(c)
-                      ? 'bg-stone-900 text-white border-stone-900'
-                      : 'bg-white text-stone-700 border-stone-300 hover:border-stone-900'
-                  }`}
-                >
-                  {c}
-                </button>
+                <Chip key={c} active={clarities.includes(c)} onClick={() => setParam('clarities', toggleIn(clarities, c).join(',') || null)}>{c}</Chip>
               ))}
             </div>
-          </div>
+          </Section>
         </>
       ) : (
         <>
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('fancyColors')}</p>
-        <div className="flex flex-wrap gap-2">
-          {COLORS.map((c) => (
-            <button
-              key={c}
-              onClick={() => setParam('colors', toggleIn(colors, c).join(',') || null)}
-              className={`flex items-center gap-2 text-xs px-3 py-2 rounded-full border transition-colors ${
-                colors.includes(c)
-                  ? 'bg-stone-900 text-white border-stone-900'
-                  : 'bg-white text-stone-700 border-stone-300 hover:border-stone-900'
-              }`}
-            >
-              <span className="w-3.5 h-3.5 rounded-full border border-stone-300" style={{ backgroundColor: COLOR_SWATCH[c] }} />
-              {t(COLOR_KEYS[c])}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500 mb-3">{t('overtones')}</p>
-        <div className="flex flex-wrap gap-2">
-          {OVERTONES.map((o) => (
-            <button
-              key={o}
-              onClick={() => setParam('fancy_overtone', toggleIn(overtones, o).join(',') || null)}
-              className={`text-xs px-3.5 py-2 rounded-full border transition-colors ${
-                overtones.includes(o)
-                  ? 'bg-stone-900 text-white border-stone-900'
-                  : 'bg-white text-stone-700 border-stone-300 hover:border-stone-900'
-              }`}
-            >
-              {t(OVERTONE_KEYS[o])}
-            </button>
-          ))}
-        </div>
-      </div>
+          <Section title={t('fancyColors')}>
+            <div className="flex flex-wrap gap-2">
+              {COLORS.map((c) => (
+                <Chip key={c} active={colors.includes(c)} onClick={() => setParam('colors', toggleIn(colors, c).join(',') || null)}>
+                  <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ backgroundColor: COLOR_SWATCH[c] }} />
+                  {t(COLOR_KEYS[c])}
+                </Chip>
+              ))}
+            </div>
+          </Section>
+          <Section title={t('overtones')}>
+            <div className="flex flex-wrap gap-2">
+              {OVERTONES.map((o) => (
+                <Chip key={o} active={overtones.includes(o)} onClick={() => setParam('fancy_overtone', toggleIn(overtones, o).join(',') || null)}>
+                  {t(OVERTONE_KEYS[o])}
+                </Chip>
+              ))}
+            </div>
+          </Section>
         </>
       )}
 
       {activeFilterCount > 0 && (
         <button
           onClick={resetAll}
-          className="w-full text-xs uppercase tracking-[0.14em] border border-stone-300 rounded-full py-2.5 text-stone-700 hover:border-stone-900 transition-colors"
+          className="w-full rounded-full border border-forest-900/25 py-3 text-[11px] uppercase tracking-[0.16em] text-forest-900 transition-colors hover:bg-forest-900 hover:text-gold-300"
         >
           {t('resetFilters')}
         </button>
@@ -342,138 +318,191 @@ export function CollectionPage() {
     </div>
   );
 
+  // Pastilles des filtres actifs, retirables une à une
+  const activeChips: { key: string; label: string; clear: () => void }[] = [
+    ...shapes.map((v) => ({ key: 's' + v, label: t(SHAPES.find((x) => x.value === v)?.key ?? v), clear: () => setParam('shapes', shapes.filter((x) => x !== v).join(',') || null) })),
+    ...colors.map((v) => ({ key: 'c' + v, label: t(COLOR_KEYS[v] ?? v), clear: () => setParam('colors', colors.filter((x) => x !== v).join(',') || null) })),
+    ...overtones.map((v) => ({ key: 'o' + v, label: t(OVERTONE_KEYS[v] ?? v), clear: () => setParam('fancy_overtone', overtones.filter((x) => x !== v).join(',') || null) })),
+    ...(tab === 'Colorless' ? grades.map((v) => ({ key: 'g' + v, label: v, clear: () => setParam('grades', grades.filter((x) => x !== v).join(',') || null) })) : []),
+    ...(tab === 'Colorless' ? clarities.map((v) => ({ key: 'q' + v, label: v, clear: () => setParam('clarities', clarities.filter((x) => x !== v).join(',') || null) })) : []),
+    ...(priceMax !== null ? [{ key: 'p', label: `≤ ${money(priceMax)}`, clear: () => setParam('price_max', null) }] : []),
+    ...(caratsMin !== MIN_CARAT || caratsMax !== MAX_CARAT ? [{ key: 'ct', label: `${caratsMin}–${caratsMax} ct`, clear: () => { const n = new URLSearchParams(params); n.delete('carats_min'); n.delete('carats_max'); setParams(n, { replace: true }); } }] : []),
+  ];
+
+  const tabs = [
+    { value: 'Lab Grown', key: 'tabFancy' },
+    { value: 'Colorless', key: 'tabColorless' },
+    { value: 'Natural', key: 'tabNatural' },
+  ];
+
+  const countLabel = `${filtered.length} ${filtered.length > 1 ? t('diamonds') : t('diamond')}`;
+
   return (
-    <div>
-      <section className="bg-[#f3efe9] py-14 px-4 text-center">
-        <h1 className="font-serif text-4xl md:text-5xl text-stone-900">
-          {tab === 'Lab Grown' && t('colFancyTitle')}
-          {tab === 'Colorless' && t('colColorlessTitle')}
-          {tab === 'Natural' && t('colNaturalTitle')}
-        </h1>
-        <p className="mt-4 text-stone-600 max-w-2xl mx-auto text-sm leading-relaxed">
-          {tab === 'Colorless'
-            ? t('colColorlessText')
-            : t('colFancyText')}
-        </p>
+    <div className="refonte bg-cream-50 font-body text-forest-950">
+      {/* En-tête */}
+      <section className="relative overflow-hidden bg-forest-950 px-4 pb-20 pt-16 text-center sm:pb-24 sm:pt-20">
+        <span className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(201,168,106,.22), transparent 60%), radial-gradient(ellipse at 85% 100%, rgba(20,80,58,.55), transparent 55%)' }} />
+        <div className="relative mx-auto max-w-3xl">
+          <p className="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.34em] text-gold-400">
+            <span className="inline-block h-px w-8 bg-gold-500" />
+            {t('colKicker')}
+            <span className="inline-block h-px w-8 bg-gold-500" />
+          </p>
+          <h1 className="mt-5 font-display text-4xl leading-[1.05] text-cream-50 sm:text-6xl">
+            {tab === 'Lab Grown' && t('colFancyTitle')}
+            {tab === 'Colorless' && t('colColorlessTitle')}
+            {tab === 'Natural' && t('colNaturalTitle')}
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-[15px] font-light leading-relaxed text-cream-100/75">
+            {tab === 'Colorless' ? t('colColorlessText') : t('colFancyText')}
+          </p>
+          <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-[11px] uppercase tracking-[0.18em] text-cream-100/80">
+            <li className="inline-flex items-center gap-2"><BadgeCheck size={15} className="text-gold-400" /> {t('colTrustCert')}</li>
+            <li className="inline-flex items-center gap-2"><Truck size={15} className="text-gold-400" /> {t('colTrustDelivery')}</li>
+            <li className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-gold-400" /> {t('colTrustPay')}</li>
+          </ul>
+        </div>
       </section>
 
-      {/* Tabs */}
-      <div className="sticky top-[77px] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-          <div className="flex min-w-0 overflow-x-auto no-scrollbar">
-            {[
-              { value: 'Lab Grown', key: 'tabFancy' },
-              { value: 'Colorless', key: 'tabColorless' },
-              { value: 'Natural', key: 'tabNatural' },
-            ].map((tabItem) => (
+      {/* Barre d'outils : onglets, tri, vue, filtres */}
+      <div className="sticky top-[100px] z-30 -mt-7 px-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-full border border-cream-200 bg-white/95 p-2 shadow-[0_14px_40px_rgba(7,27,18,.12)] backdrop-blur">
+          <div className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto">
+            {tabs.map((tabItem) => (
               <button
                 key={tabItem.value}
                 onClick={() => setParam('activeTab', tabItem.value)}
-                className={`shrink-0 whitespace-nowrap px-3 sm:px-5 py-4 text-[12px] sm:text-[13px] uppercase tracking-[0.1em] sm:tracking-[0.14em] border-b-2 transition-colors ${
-                  tab === tabItem.value
-                    ? 'border-stone-900 text-stone-900 font-medium'
-                    : 'border-transparent text-stone-500 hover:text-stone-800'
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-[11px] uppercase tracking-[0.12em] transition-all sm:px-5 sm:text-[12px] ${
+                  tab === tabItem.value ? 'bg-forest-900 text-gold-300' : 'text-forest-800 hover:bg-cream-100'
                 }`}
               >
                 {t(tabItem.key)}
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2 py-2 shrink-0 pl-2">
-            <div className="hidden md:flex items-center border border-stone-300 rounded-full overflow-hidden">
-              <button
-                onClick={() => setParam('view', null)}
-                className={`p-2.5 transition-colors ${view === 'grid' ? 'bg-stone-900 text-white' : 'text-stone-500 hover:text-stone-900'}`}
-                aria-label={t('gridView')}
-              >
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden items-center overflow-hidden rounded-full border border-cream-200 md:flex">
+              <button onClick={() => setParam('view', null)} className={`p-2.5 transition-colors ${view === 'grid' ? 'bg-forest-900 text-gold-300' : 'text-forest-700 hover:text-forest-950'}`} aria-label={t('gridView')}>
                 <LayoutGrid size={14} />
               </button>
-              <button
-                onClick={() => setParam('view', 'table')}
-                className={`p-2.5 transition-colors ${view === 'table' ? 'bg-stone-900 text-white' : 'text-stone-500 hover:text-stone-900'}`}
-                aria-label={t('tableView')}
-              >
+              <button onClick={() => setParam('view', 'table')} className={`p-2.5 transition-colors ${view === 'table' ? 'bg-forest-900 text-gold-300' : 'text-forest-700 hover:text-forest-950'}`} aria-label={t('tableView')}>
                 <List size={14} />
               </button>
             </div>
-            <button
-              onClick={() => setFiltersOpen(true)}
-              className="lg:hidden flex items-center gap-2 text-xs uppercase tracking-[0.12em] border border-stone-300 rounded-full px-4 py-2"
-            >
-              <SlidersHorizontal size={14} />
-              {t('filters')}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
-            </button>
             <div className="relative hidden sm:block">
               <select
                 value={sort}
                 onChange={(e) => setParam('sort', e.target.value)}
-                className="appearance-none bg-transparent border border-stone-300 rounded-full pl-4 pr-9 py-2 text-xs uppercase tracking-[0.12em] text-stone-700 focus:outline-none focus:border-stone-900"
+                className="cursor-pointer appearance-none rounded-full border border-cream-200 bg-white py-2.5 pl-4 pr-9 text-[11px] uppercase tracking-[0.1em] text-forest-900 outline-none focus:border-gold-500"
               >
-                {SORTS.map((s) => (
-                  <option key={s.value} value={s.value}>{t(s.key)}</option>
-                ))}
+                {SORTS.map((o) => (<option key={o.value} value={o.value}>{t(o.key)}</option>))}
               </select>
-              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 pointer-events-none" />
+              <ChevronDown size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-forest-700" />
             </div>
+            <button
+              onClick={() => setFiltersOpen(true)}
+              className="flex items-center gap-2 rounded-full bg-forest-900 px-4 py-2.5 text-[11px] uppercase tracking-[0.12em] text-cream-50 lg:hidden"
+            >
+              <SlidersHorizontal size={14} className="text-gold-300" />
+              {t('filters')}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+            </button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex gap-10">
-        {/* Desktop sidebar */}
-        <aside className="hidden lg:block w-60 shrink-0">
-          <div className="sticky top-36">{filterPanel}</div>
+      <div className="mx-auto flex max-w-7xl gap-8 px-4 pb-24 pt-10 sm:px-6 lg:gap-10">
+        {/* Filtres (bureau) */}
+        <aside className="hidden w-72 shrink-0 lg:block">
+          <div className="sticky top-[190px] max-h-[calc(100vh-210px)] overflow-y-auto rounded-[26px] border border-cream-200 bg-white p-6 shadow-[0_10px_36px_rgba(7,27,18,.05)]">
+            <p className="mb-6 flex items-center gap-2 font-display text-2xl text-forest-950">
+              <SlidersHorizontal size={16} className="text-gold-600" /> {t('filters')}
+            </p>
+            {filterPanel}
+          </div>
         </aside>
 
-        <div className="flex-1">
-          <p className="text-xs text-stone-500 mb-5">
-            {filtered.length} {filtered.length > 1 ? t('diamonds') : t('diamond')} · {caratsMin} {t('toCarats')} {caratsMax} {t('carats')}
-          </p>
-          {error ? (
-            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-4">{error}</p>
-          ) : loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="aspect-[3/4] bg-stone-200/60 rounded-2xl animate-pulse" />
-              ))}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-24">
-              <p className="text-stone-600">{t('noResults')}</p>
-              <button onClick={resetAll} className="mt-4 text-sm underline underline-offset-4 text-stone-900">
-                {t('resetFilters')}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="mr-2 text-[11px] uppercase tracking-[0.2em] text-forest-700/70">
+              {countLabel} · {caratsMin} {t('toCarats')} {caratsMax} {t('carats')}
+            </p>
+            {activeChips.map((c) => (
+              <button
+                key={c.key}
+                onClick={c.clear}
+                className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/50 bg-gold-300/20 py-1.5 pl-3 pr-2 text-[11px] uppercase tracking-[0.08em] text-forest-900 hover:bg-gold-300/40"
+              >
+                {c.label} <X size={12} />
               </button>
-            </div>
-          ) : view === 'table' ? (
-            <DiamondTable diamonds={filtered} />
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-              {filtered.map((d) => (
-                <DiamondCard key={d.id} diamond={d} />
-              ))}
-            </div>
-          )}
+            ))}
+          </div>
+
+          <div className="mt-6">
+            {error ? (
+              <p className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>
+            ) : loading ? (
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="overflow-hidden rounded-[26px] border border-cream-200 bg-white">
+                    <div className="aspect-[5/4] animate-pulse bg-cream-100" />
+                    <div className="space-y-3 p-5">
+                      <div className="h-3 w-1/3 animate-pulse rounded bg-cream-100" />
+                      <div className="h-6 w-2/3 animate-pulse rounded bg-cream-100" />
+                      <div className="h-12 animate-pulse rounded-2xl bg-cream-100" />
+                      <div className="h-10 animate-pulse rounded-full bg-cream-100" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="rounded-[28px] border border-dashed border-gold-500/60 bg-white py-20 text-center">
+                <p className="font-display text-2xl text-forest-950">{t('noResults')}</p>
+                <button onClick={resetAll} className="mt-4 text-sm text-forest-800 underline underline-offset-4">
+                  {t('resetFilters')}
+                </button>
+              </div>
+            ) : view === 'table' ? (
+              <DiamondTable diamonds={filtered} />
+            ) : (
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-6">
+                {filtered.map((d) => (
+                  <DiamondCard key={d.id} diamond={d} />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Mobile filter drawer */}
+      {/* Filtres (mobile) */}
       {filtersOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setFiltersOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-[88%] max-w-sm bg-white overflow-y-auto p-6">
-            <div className="flex items-center justify-between mb-6">
-              <p className="font-serif text-xl text-stone-900">{t('filters')}</p>
-              <button onClick={() => setFiltersOpen(false)} aria-label={t('close')} className="p-1 text-stone-500">
+        <div className="fixed inset-0 z-[80] lg:hidden">
+          <div className="absolute inset-0 bg-forest-950/60 backdrop-blur-sm" onClick={() => setFiltersOpen(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-[90%] max-w-sm flex-col bg-white">
+            <div className="flex items-center justify-between border-b border-cream-200 px-6 py-5">
+              <p className="font-display text-2xl text-forest-950">{t('filters')}</p>
+              <button onClick={() => setFiltersOpen(false)} aria-label={t('close')} className="p-1 text-forest-700">
                 <X size={20} />
               </button>
             </div>
-            {filterPanel}
-            <button
-              onClick={() => setFiltersOpen(false)}
-              className="w-full mt-8 bg-stone-900 text-white text-sm uppercase tracking-[0.14em] rounded-full py-3"
-            >
-              {t('viewResults')} {filtered.length} {filtered.length > 1 ? t('diamonds') : t('diamond')}
-            </button>
+            <div className="flex-1 overflow-y-auto p-6">
+              <div className="mb-6 sm:hidden">
+                <Section title={t('sort')}>
+                  <select value={sort} onChange={(e) => setParam('sort', e.target.value)} className={numInput}>
+                    {SORTS.map((o) => (<option key={o.value} value={o.value}>{t(o.key)}</option>))}
+                  </select>
+                </Section>
+              </div>
+              {filterPanel}
+            </div>
+            <div className="border-t border-cream-200 p-5">
+              <button
+                onClick={() => setFiltersOpen(false)}
+                className="w-full rounded-full bg-forest-900 py-3.5 text-[12px] uppercase tracking-[0.16em] text-gold-300"
+              >
+                {t('viewResults')} {countLabel}
+              </button>
+            </div>
           </div>
         </div>
       )}

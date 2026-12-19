@@ -1,3 +1,4 @@
+import { money } from '@/lib/currency';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ShieldCheck, Gem, Truck, Palette, TrendingUp, GraduationCap, ArrowRight } from 'lucide-react';
 import { apiGet, apiPost } from '@/lib/api';
@@ -40,7 +41,7 @@ const COPY = {
       ['Un fort potentiel de marge', 'Dans la joaillerie, les pierres de laboratoire se vendaient en 2025 près de trois fois le prix payé par les détaillants (JCK / Edahn Golan).'],
     ],
     gainTitle: 'Ce que vous pouvez gagner', gainIntro: 'Une simulation pour vous faire une idée. Les montants dépendent de vos prix de revente, de votre rotation de stock et de vos frais réels.',
-    amount: 'Montant investi en achats (€)', resale: 'Prix de revente moyen, en % du prix public', turns: 'Rotations du stock par an',
+    amount: 'Montant investi en achats (USD)', resale: 'Prix de revente moyen, en % du prix public', turns: 'Rotations du stock par an',
     tier: 'Palier', none: 'Aucune remise', disc: 'Remise', value: 'Valeur au prix public', save: 'Économie à l’achat',
     next: 'Encore {x} pour atteindre le palier {n}', resaleValue: 'Chiffre d’affaires par cycle', gross: 'Marge brute par cycle', grossPct: 'Taux de marge brute', year: 'Marge brute annuelle estimée',
     note: 'Simulation indicative et non contractuelle. Marge brute avant frais (livraison, assurance, taxes, structure, publicité). Elle suppose que tout le stock est revendu à chaque cycle.',
@@ -54,7 +55,7 @@ const COPY = {
     s1: '1. Vous et votre activité', s2: '2. Marché que vous souhaitez couvrir', s3: '3. Vos moyens', s4: '4. Vos connaissances', s5: '5. Votre projet',
     company: 'Société ou nom commercial', contact_name: 'Nom et prénom du contact', email: 'E-mail', phone: 'Téléphone / WhatsApp', address: 'Adresse', city: 'Ville', country: 'Pays', registration_no: 'N° d’enregistrement (SIRET, RC…) — facultatif',
     legal_status: 'Statut', zone: 'Pays, régions ou villes que vous voulez couvrir', markets: 'Clientèle visée', segments: 'Produits qui vous intéressent', monthly_volume: 'Volume d’achat mensuel envisagé',
-    investment: 'Investissement initial envisagé (€)', financing: 'Financement', sales_points: 'Points de vente / canaux', team_size: 'Taille de l’équipe', customer_base: 'Clientèle existante', channels: 'Réseaux de prospection', start_date: 'Date de démarrage souhaitée',
+    investment: 'Investissement initial envisagé (USD)', financing: 'Financement', sales_points: 'Points de vente / canaux', team_size: 'Taille de l’équipe', customer_base: 'Clientèle existante', channels: 'Réseaux de prospection', start_date: 'Date de démarrage souhaitée',
     experience: 'Expérience en joaillerie ou négoce de diamants', level_4c: 'Connaissance des 4C (carat, couleur, pureté, taille)', level_lab: 'Connaissance du diamant de laboratoire (CVD, HPHT)', level_cert: 'Connaissance des certificats (IGI, GIA…)', prior_trade: 'Avez-vous déjà vendu des diamants de laboratoire ?', languages: 'Langues parlées',
     how_found: 'Comment nous avez-vous connus ?', message: 'Décrivez votre projet', choose: 'Choisir…',
     consent: 'J’accepte d’être recontacté au sujet de ma demande et que mes informations soient conservées pour la traiter.', send: 'Envoyer ma candidature', sending: 'Envoi…', ok: 'Merci, votre candidature a bien été envoyée. Un conseiller reviendra vers vous.', err: 'Envoi impossible. Vérifiez les champs et réessayez plus tard.',
@@ -86,7 +87,7 @@ const COPY = {
       ['Strong margin potential', 'In jewelry, lab-grown stones sold in 2025 for nearly three times what retailers paid (JCK / Edahn Golan).'],
     ],
     gainTitle: 'What you can earn', gainIntro: 'A simulation to give you an idea. Actual amounts depend on your resale prices, stock turnover and real costs.',
-    amount: 'Amount invested in purchases (€)', resale: 'Average resale price, as % of public price', turns: 'Stock turns per year',
+    amount: 'Amount invested in purchases (USD)', resale: 'Average resale price, as % of public price', turns: 'Stock turns per year',
     tier: 'Tier', none: 'No discount', disc: 'Discount', value: 'Value at public price', save: 'Purchase saving',
     next: '{x} more to reach the {n} tier', resaleValue: 'Revenue per cycle', gross: 'Gross margin per cycle', grossPct: 'Gross margin rate', year: 'Estimated annual gross margin',
     note: 'Indicative, non-contractual simulation. Gross margin before costs (shipping, insurance, taxes, overheads, advertising). Assumes all stock is resold each cycle.',
@@ -100,7 +101,7 @@ const COPY = {
     s1: '1. You and your business', s2: '2. The market you want to cover', s3: '3. Your means', s4: '4. Your knowledge', s5: '5. Your project',
     company: 'Company or trade name', contact_name: 'Contact full name', email: 'E-mail', phone: 'Phone / WhatsApp', address: 'Address', city: 'City', country: 'Country', registration_no: 'Registration no. (company ID…) — optional',
     legal_status: 'Status', zone: 'Countries, regions or cities you want to cover', markets: 'Target customers', segments: 'Products of interest', monthly_volume: 'Planned monthly purchase volume',
-    investment: 'Planned initial investment (€)', financing: 'Financing', sales_points: 'Points of sale / channels', team_size: 'Team size', customer_base: 'Existing customer base', channels: 'Prospecting networks', start_date: 'Desired start date',
+    investment: 'Planned initial investment (USD)', financing: 'Financing', sales_points: 'Points of sale / channels', team_size: 'Team size', customer_base: 'Existing customer base', channels: 'Prospecting networks', start_date: 'Desired start date',
     experience: 'Experience in jewelry or diamond trading', level_4c: 'Knowledge of the 4Cs (carat, color, clarity, cut)', level_lab: 'Knowledge of lab-grown diamonds (CVD, HPHT)', level_cert: 'Knowledge of certificates (IGI, GIA…)', prior_trade: 'Have you already sold lab-grown diamonds?', languages: 'Languages spoken',
     how_found: 'How did you hear about us?', message: 'Describe your project', choose: 'Choose…',
     consent: 'I agree to be contacted about my application and for my information to be kept to process it.', send: 'Send my application', sending: 'Sending…', ok: 'Thank you, your application has been sent. An advisor will get back to you.', err: 'Could not send. Check the fields and try again later.',
@@ -132,7 +133,7 @@ const COPY = {
       ['Forte potenziale di margine', 'In gioielleria, nel 2025 le pietre da laboratorio sono state vendute a quasi il triplo di quanto pagato dai dettaglianti (JCK / Edahn Golan).'],
     ],
     gainTitle: 'Quanto puoi guadagnare', gainIntro: 'Una simulazione per farti un’idea. Gli importi reali dipendono da prezzi di rivendita, rotazione dello stock e costi effettivi.',
-    amount: 'Importo investito in acquisti (€)', resale: 'Prezzo medio di rivendita, in % del prezzo al pubblico', turns: 'Rotazioni dello stock all’anno',
+    amount: 'Importo investito in acquisti (USD)', resale: 'Prezzo medio di rivendita, in % del prezzo al pubblico', turns: 'Rotazioni dello stock all’anno',
     tier: 'Scaglione', none: 'Nessuno sconto', disc: 'Sconto', value: 'Valore al prezzo al pubblico', save: 'Risparmio all’acquisto',
     next: 'Ancora {x} per lo scaglione {n}', resaleValue: 'Ricavi per ciclo', gross: 'Margine lordo per ciclo', grossPct: 'Tasso di margine lordo', year: 'Margine lordo annuo stimato',
     note: 'Simulazione indicativa e non contrattuale. Margine lordo prima dei costi (spedizione, assicurazione, tasse, struttura, pubblicità). Presuppone che tutto lo stock sia rivenduto a ogni ciclo.',
@@ -146,7 +147,7 @@ const COPY = {
     s1: '1. Tu e la tua attività', s2: '2. Il mercato che vuoi coprire', s3: '3. I tuoi mezzi', s4: '4. Le tue conoscenze', s5: '5. Il tuo progetto',
     company: 'Società o nome commerciale', contact_name: 'Nome e cognome del contatto', email: 'E-mail', phone: 'Telefono / WhatsApp', address: 'Indirizzo', city: 'Città', country: 'Paese', registration_no: 'N. di registrazione (P. IVA…) — facoltativo',
     legal_status: 'Status', zone: 'Paesi, regioni o città che vuoi coprire', markets: 'Clientela target', segments: 'Prodotti di interesse', monthly_volume: 'Volume di acquisto mensile previsto',
-    investment: 'Investimento iniziale previsto (€)', financing: 'Finanziamento', sales_points: 'Punti vendita / canali', team_size: 'Dimensione del team', customer_base: 'Clientela esistente', channels: 'Reti di prospezione', start_date: 'Data di avvio desiderata',
+    investment: 'Investimento iniziale previsto (USD)', financing: 'Finanziamento', sales_points: 'Punti vendita / canali', team_size: 'Dimensione del team', customer_base: 'Clientela esistente', channels: 'Reti di prospezione', start_date: 'Data di avvio desiderata',
     experience: 'Esperienza in gioielleria o commercio di diamanti', level_4c: 'Conoscenza delle 4C (carato, colore, purezza, taglio)', level_lab: 'Conoscenza del diamante da laboratorio (CVD, HPHT)', level_cert: 'Conoscenza dei certificati (IGI, GIA…)', prior_trade: 'Hai già venduto diamanti da laboratorio?', languages: 'Lingue parlate',
     how_found: 'Come ci hai conosciuto?', message: 'Descrivi il tuo progetto', choose: 'Scegli…',
     consent: 'Accetto di essere ricontattato riguardo alla mia richiesta e che i miei dati siano conservati per gestirla.', send: 'Invia la candidatura', sending: 'Invio…', ok: 'Grazie, la tua candidatura è stata inviata. Un consulente ti ricontatterà.', err: 'Invio non riuscito. Controlla i campi e riprova più tardi.',
@@ -159,7 +160,7 @@ const OPT = {
   legal_status: [o('Particulier', 'Individual', 'Privato'), o('Auto-entrepreneur / indépendant', 'Sole trader / freelancer', 'Libero professionista'), o('Société', 'Company', 'Società'), o('Joaillier / bijouterie établie', 'Established jeweler', 'Gioielleria avviata')],
   markets: [o('Particuliers (bagues de fiançailles, cadeaux)', 'Consumers (engagement rings, gifts)', 'Privati (anelli di fidanzamento, regali)'), o('Joailliers et détaillants', 'Jewelers and retailers', 'Gioiellieri e dettaglianti'), o('Vente en ligne', 'Online sales', 'Vendita online'), o('Clientèle haut de gamme / VIP', 'High-end / VIP clients', 'Clientela alto di gamma / VIP'), o('Événementiel et mariages', 'Events and weddings', 'Eventi e matrimoni')],
   segments: [o('Diamants incolores', 'Colorless diamonds', 'Diamanti incolori'), o('Diamants Fancy Color', 'Fancy Color diamonds', 'Diamanti Fancy Color'), o('Bijoux sur mesure', 'Made-to-order jewelry', 'Gioielli su misura'), o('Gros diamants (2 ct et plus)', 'Large diamonds (2 ct and above)', 'Grandi diamanti (da 2 ct)')],
-  monthly_volume: [o('Moins de 2 000 €', 'Under €2,000', 'Meno di 2.000 €'), o('2 000 à 10 000 €', '€2,000 to €10,000', '2.000–10.000 €'), o('10 000 à 30 000 €', '€10,000 to €30,000', '10.000–30.000 €'), o('Plus de 30 000 €', 'Over €30,000', 'Oltre 30.000 €')],
+  monthly_volume: [o('Moins de 2 000 $', 'Under $2,000', 'Meno di 2.000 $'), o('2 000 à 10 000 $', '$2,000 to $10,000', '2.000–10.000 $'), o('10 000 à 30 000 $', '$10,000 to $30,000', '10.000–30.000 $'), o('Plus de 30 000 $', 'Over $30,000', 'Oltre 30.000 $')],
   financing: [o('Fonds propres', 'Own funds', 'Capitale proprio'), o('Prêt bancaire', 'Bank loan', 'Prestito bancario'), o('Associés / investisseurs', 'Partners / investors', 'Soci / investitori'), o('Je ne sais pas encore', 'Not sure yet', 'Non so ancora')],
   sales_points: [o('Boutique ou showroom', 'Shop or showroom', 'Negozio o showroom'), o('Site e-commerce', 'E-commerce site', 'Sito e-commerce'), o('Réseaux sociaux', 'Social media', 'Social media'), o('Ventes sur rendez-vous', 'Sales by appointment', 'Vendite su appuntamento'), o('Aucun pour l’instant', 'None yet', 'Nessuno per ora')],
   team_size: [o('Moi seul(e)', 'Just me', 'Solo io'), o('2 à 5 personnes', '2 to 5 people', '2–5 persone'), o('Plus de 5 personnes', 'More than 5 people', 'Più di 5 persone')],
@@ -230,7 +231,7 @@ export function MerchantPage() {
   const resaleValue = r.publicValue * (resalePct / 100);
   const gross = resaleValue - amount;
   const grossPct = resaleValue > 0 ? (gross / resaleValue) * 100 : 0;
-  const eur = (n: number) => new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+  const eur = money;
   const maxDisc = Math.max(0, ...tiers.map((t) => Number(t.discount_pct)));
 
   async function send(e: FormEvent<HTMLFormElement>) {

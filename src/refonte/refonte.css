@@ -53,6 +53,60 @@ html.refonte-page ::-webkit-scrollbar-thumb:hover { background: #c9a86a; }
 }
 .refonte input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #071b12; border: 3px solid #c9a86a; cursor: pointer; }
 
+/* ═══ BRILLANCE EXTRÊME ═══════════════════════════════════════════════════════════════
+   Diamants SVG (Gem.tsx) : .gf feu arc-en-ciel · .gw éclair blanc · .gs étoile · .gsw reflet qui balaie
+   Hero (Hero.tsx)        : halo, feu et éclats calés sur les diamants de la photo.
+   Tout est en opacité / transform (fluide) et coupé si l'utilisateur préfère moins d'animations. */
+.gf, .gw, .gs, .gsw { animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-duration: var(--t, 3s); animation-delay: var(--d, 0s); }
+.gf { opacity: 0; animation-name: gem-fire; }
+.gw { opacity: 0; animation-name: gem-white; animation-timing-function: ease-out; }
+.gs { opacity: 0; animation-name: gem-star; }
+.gsw { animation-name: gem-sweep; animation-timing-function: cubic-bezier(.45,.05,.3,1); }
+@keyframes gem-fire  { 0%,100% { opacity: 0; } 40% { opacity: .95; } 70% { opacity: .15; } }
+@keyframes gem-white { 0%,55%,100% { opacity: 0; } 62% { opacity: 1; } 78% { opacity: .1; } }
+@keyframes gem-star  { 0%,58%,100% { opacity: 0; transform: scale(.15) rotate(0deg); } 70% { opacity: 1; transform: scale(1) rotate(18deg); } 84% { opacity: .2; transform: scale(.5) rotate(40deg); } }
+@keyframes gem-sweep { 0% { transform: translateX(0); opacity: 1; } 55% { transform: translateX(185px); opacity: 1; } 56%,100% { transform: translateX(185px); opacity: 0; } }
+
+/* Hero : le bloc de calques n'existe que si le navigateur sait faire les unités de conteneur (cqw / cqh). */
+.hero-fx { display: none; }
+@supports (width: 1cqw) { .hero-fx { display: block; container-type: size; } }
+.hero-photo { filter: contrast(1.07) saturate(1.1) brightness(1.04); }
+.hero-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero-bloom { mix-blend-mode: screen; opacity: .3; animation: hero-bloom 4.2s ease-in-out infinite; }
+.hero-core  { mix-blend-mode: screen; opacity: 0; animation: hero-core 2.6s ease-in-out infinite; animation-delay: -1.1s; }
+@keyframes hero-bloom { 0%,100% { opacity: .2; } 50% { opacity: .85; } }
+@keyframes hero-core  { 0%,100% { opacity: 0; } 35% { opacity: .75; } 55% { opacity: .15; } 75% { opacity: .6; } }
+/* Les calques « masqués » ne dessinent que sur les diamants : le masque est la carte de halo générée depuis la photo. */
+.hero-mask { overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.hero-mask > i { position: absolute; top: 0; bottom: 0; left: 0; display: block; will-change: transform; }
+.hero-fire { -webkit-mask-image: url(/images/orig/bijoux-glow.webp); mask-image: url(/images/orig/bijoux-glow.webp); opacity: .34; }
+.hero-fire > i { width: 300%; background: repeating-linear-gradient(90deg, #ff2d75 0, #ffb02e 1.2%, #fff06a 2.4%, #3dffa8 3.6%, #27c8ff 4.8%, #7a5cff 6%, #d24dff 7%, #ff2d75 8%); animation: hero-fire 5s linear infinite; }
+@keyframes hero-fire { from { transform: translateX(0) skewX(-18deg); } to { transform: translateX(-8%) skewX(-18deg); } }
+.hero-sweep { -webkit-mask-image: url(/images/orig/bijoux-core.webp); mask-image: url(/images/orig/bijoux-core.webp); mix-blend-mode: screen; }
+.hero-sweep > i { width: 26%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 50%, transparent); filter: brightness(1.3); animation: hero-sweep 6.5s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes hero-sweep { 0% { transform: translateX(-120%) skewX(-20deg); } 60%,100% { transform: translateX(480%) skewX(-20deg); } }
+
+/* Éclat en étoile à quatre branches, avec une frange de dispersion rose / cyan */
+.glint { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); pointer-events: none; mix-blend-mode: screen; opacity: 0; animation: glint var(--t, 4s) ease-in-out var(--d, 0s) infinite; }
+.glint::before, .glint::after { content: ""; position: absolute; left: 12%; right: 12%; top: calc(50% - 1px); height: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 50%, transparent); }
+.glint::before { transform: rotate(45deg); opacity: .75; }
+.glint::after { transform: rotate(-45deg); opacity: .75; }
+.glint i { position: absolute; left: 50%; top: 50%; display: block; transform: translate(-50%, -50%); }
+.glint .g-h { width: 100%; height: 2.5px; border-radius: 3px; background: linear-gradient(90deg, transparent, #fff 50%, transparent); box-shadow: 0 0 8px 1px rgba(150,225,255,.85), 0 0 20px 2px rgba(255,150,225,.4); }
+.glint .g-v { width: 2.5px; height: 100%; border-radius: 3px; background: linear-gradient(180deg, transparent, #fff 50%, transparent); box-shadow: 0 0 8px 1px rgba(255,235,170,.8), 0 0 20px 2px rgba(150,190,255,.4); }
+.glint .g-c { width: 34%; height: 34%; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(255,255,255,.95) 18%, rgba(255,255,255,.35) 45%, transparent 70%); }
+@keyframes glint { 0%,56% { opacity: 0; transform: scale(.15) rotate(0deg); } 68% { opacity: 1; transform: scale(1) rotate(16deg); } 80% { opacity: .35; transform: scale(.6) rotate(32deg); } 100% { opacity: 0; transform: scale(.15) rotate(45deg); } }
+
+/* Petits diamants taillés qui flottent dans le hero */
+.floater { position: absolute; opacity: 0; animation: floater var(--t, 5s) ease-in-out var(--d, 0s) infinite; filter: drop-shadow(0 0 8px rgba(255,255,255,.7)); }
+@keyframes floater { 0%,100% { opacity: .18; transform: translateY(0) scale(.75) rotate(-6deg); } 50% { opacity: 1; transform: translateY(-16px) scale(1.15) rotate(8deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gf, .gw, .gs, .gsw, .glint, .floater, .hero-bloom, .hero-core, .hero-fire > i, .hero-sweep > i { animation: none !important; }
+  .gw, .gf { opacity: 0; } .gs { opacity: .9; transform: scale(.8); } .glint { opacity: .9; } .floater { opacity: .7; } .hero-bloom { opacity: .5; }
+  .hero-sweep { display: none; }
+}
+
 /* ---- Parité Tailwind 4 → Tailwind 3 ----------------------------------------------------------
    La refonte a été conçue avec Tailwind 4, où translate/scale/rotate sont des propriétés CSS
    indépendantes. En Tailwind 3 elles passent toutes par `transform`, que Framer Motion écrase :

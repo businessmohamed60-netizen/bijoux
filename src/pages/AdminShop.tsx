@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost, ApiError } from '@/lib/api';
-import { formatPrice } from '@/lib/format';
+import { formatUSD as formatPrice } from '@/lib/currency';
 
 interface Order { id: number; reference: string; full_name: string; email: string; phone: string; message: string; note: string | null; status: string; total_eur: number; created_at: string; items: { stock_id: string; name: string }[] }
 const LABEL: Record<string, string> = { new: 'Nouvelle', confirmed: 'Confirmée', paid: 'Payée', shipped: 'Expédiée', delivered: 'Livrée', cancelled: 'Annulée' };

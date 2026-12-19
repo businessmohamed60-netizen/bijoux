@@ -1,9 +1,11 @@
+import { useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, BadgeCheck, Check, Plus, RotateCw, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { shapes, fancyColors, fmt, type Diamond } from '../lib/data';
 import { useLiveDiamonds } from '../liveDiamonds';
 import Gem from './Gem';
+import { useT } from '@/lib/useT';
 
 export function Kicker({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return <p className={`inline-flex items-center gap-3 text-[11px] tracking-[0.34em] uppercase ${dark ? 'text-forest-700' : 'text-gold-400'}`}><span className="w-8 h-px bg-gold-500 inline-block" />{children}<span className="w-8 h-px bg-gold-500 inline-block" /></p>;
@@ -14,34 +16,46 @@ export function Reveal({ children, delay = 0, className = '' }: { children: Reac
 }
 
 function DiamondCard({ d, i, selected, onToggle, onOpen }: { d: Diamond; i: number; selected: boolean; onToggle: () => void; onOpen: () => void }) {
+  const { t } = useT();
+  const ct = d.carat.toFixed(2).replace('.', ',') + ' ct';
+  const perCt = Math.round(d.price / d.carat);
   return (
-    <motion.article layout initial={{ opacity: 0, scale: .92, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .92, y: 12 }} transition={{ duration: .5, delay: i * .05 }} className="group bg-white rounded-[26px] border border-cream-200 overflow-hidden shadow-[0_10px_36px_rgba(7,27,18,.06)] hover:shadow-[0_26px_54px_rgba(7,27,18,.15)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col">
-      <button onClick={onOpen} className="relative gem-shine text-left" style={{ background: `radial-gradient(circle at 50% 38%, ${d.tint} 0%, ${d.tint2}26 55%, #ffffff 85%)` }} aria-label={`Voir ${d.shape} ${d.carat} carat`}>
-        <span className="absolute top-4 left-4 z-10 flex flex-wrap gap-1.5">
-          {d.badge && <span className="text-[9px] tracking-[0.16em] uppercase bg-forest-900 text-gold-300 rounded-full px-2.5 py-1">{d.badge}</span>}
-          <span className="text-[9px] tracking-[0.16em] uppercase bg-white/85 backdrop-blur border border-forest-900/10 rounded-full px-2.5 py-1 text-forest-800">{d.tech}</span>
+    <motion.article layout initial={{ opacity: 0, scale: .94, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .94, y: 12 }} transition={{ duration: .5, delay: Math.min(i, 8) * .05 }} className="group flex h-full flex-col overflow-hidden rounded-[26px] border border-cream-200 bg-white shadow-[0_10px_36px_rgba(7,27,18,.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_54px_rgba(7,27,18,.15)]">
+      {/* Visuel */}
+      <button onClick={onOpen} className="gem-shine relative block aspect-[5/4] w-full text-left" style={{ background: `radial-gradient(circle at 50% 42%, ${d.tint} 0%, ${d.tint2}2e 55%, #ffffff 100%)` }} aria-label={`${d.shape} ${ct}`}>
+        <span className="absolute left-4 top-4 z-10 flex flex-wrap gap-1.5">
+          {d.badge && <span className="rounded-full bg-forest-900 px-2.5 py-1 text-[9px] uppercase tracking-[0.16em] text-gold-300">{d.badge}</span>}
+          <span className="rounded-full border border-forest-900/10 bg-white/85 px-2.5 py-1 text-[9px] uppercase tracking-[0.16em] text-forest-800 backdrop-blur">{d.tech}</span>
         </span>
-        <span className="absolute top-4 right-4 z-10 w-9 h-9 grid place-items-center rounded-full bg-white/80 backdrop-blur border border-forest-900/10 text-forest-700 opacity-0 group-hover:opacity-100 transition" title="Vue 360° — cliquez pour pivoter"><RotateCw size={15} /></span>
-        <span className="flex justify-center py-9 pb-6">
-          <span className="group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-500 inline-block"><Gem shape={d.shape} tint={d.tint} tint2={d.tint2} size={118} uid={d.id} /></span>
+        <span className="absolute right-4 top-4 z-10 inline-flex items-center gap-1 rounded-full border border-forest-900/10 bg-white/85 px-2.5 py-1 text-[9px] uppercase tracking-[0.16em] text-forest-800 backdrop-blur"><BadgeCheck size={12} className="text-gold-600" /> IGI</span>
+        <span className="absolute inset-x-0 bottom-9 mx-auto h-4 w-1/2 rounded-[50%] bg-forest-950/10 blur-md" />
+        <span className="absolute inset-0 grid place-items-center pb-3">
+          <span className="inline-block transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3"><Gem shape={d.shape} tint={d.tint} tint2={d.tint2} size={128} uid={d.id} /></span>
         </span>
-        <span className="block text-center pb-5 text-[10px] tracking-[0.26em] uppercase text-forest-700/60">{d.shape} · {d.carat.toFixed(2).replace('.', ',')} ct · {d.color}</span>
+        <span className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-1.5 text-[9px] uppercase tracking-[0.24em] text-forest-700/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100"><RotateCw size={11} /> 360°</span>
       </button>
-      <div className="px-5 pb-5 flex flex-col grow">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 className="font-display text-[22px] leading-tight text-forest-950">{d.shape} <span className="italic text-forest-700">{d.carat.toFixed(2).replace('.', ',')} ct</span></h3>
-            <p className="text-[11px] tracking-[0.18em] uppercase text-forest-700/70 mt-0.5">Réf. {d.ref} · {d.clarity} · {d.cut}</p>
+
+      {/* Contenu */}
+      <div className="flex grow flex-col px-5 pb-5 pt-5">
+        <p className="line-clamp-1 text-[10px] uppercase tracking-[0.22em] text-gold-600">{d.color}</p>
+        <h3 className="mt-1.5 font-display text-[26px] leading-[1.1] text-forest-950">{d.shape} <span className="italic text-forest-700">{ct}</span></h3>
+
+        <dl className="mt-4 grid grid-cols-3 divide-x divide-cream-200 rounded-2xl bg-cream-50 py-2.5 text-center">
+          {[[t('clarityLabel'), d.clarity], [t('specCut'), d.cut], [t('cardRef'), d.ref.split('-').slice(-1)[0]]].map(([label, value]) => (
+            <div key={label} className="min-w-0 px-2">
+              <dt className="text-[9px] uppercase tracking-[0.16em] text-forest-700/60">{label}</dt>
+              <dd className="mt-0.5 truncate text-[12.5px] font-medium text-forest-950">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+          <div className="min-w-0">
+            <p className="font-display text-[28px] font-semibold leading-none text-forest-950">{fmt(d.price)}</p>
+            <p className="mt-1.5 whitespace-nowrap text-[11px] text-forest-700/60">{fmt(perCt)} {t('perCarat')}</p>
           </div>
-          <span className="inline-flex items-center gap-1 text-[10px] text-forest-700 shrink-0 mt-1"><BadgeCheck size={13} className="text-gold-600" /> IGI</span>
-        </div>
-        <div className="mt-4 flex items-end justify-between border-t border-dashed border-cream-200 pt-4 mt-auto">
-          <div>
-            <p className="font-display text-[26px] leading-none text-forest-950 font-semibold">{fmt(d.price)}</p>
-            <p className="text-[11px] whitespace-nowrap text-forest-700/60 mt-1">{fmt(Math.round(d.price / d.carat))} / ct · TVA incluse</p>
-          </div>
-          <button onClick={onToggle} className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-2.5 text-[11px] tracking-[0.1em] uppercase transition-all ${selected ? 'bg-forest-900 text-gold-300' : 'bg-forest-900 text-cream-50 hover:bg-gold-500 hover:text-forest-950'}`}>
-            {selected ? <><Check size={13} /> Sélectionné</> : <><Plus size={13} /> Ma sélection</>}
+          <button onClick={onToggle} aria-pressed={selected} className={`inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[11px] uppercase tracking-[0.12em] transition-all ${selected ? 'bg-gold-500 text-forest-950' : 'bg-forest-900 text-cream-50 hover:bg-gold-500 hover:text-forest-950'}`}>
+            {selected ? <><Check size={14} /> {t('cardAdded')}</> : <><Plus size={14} /> {t('cardAdd')}</>}
           </button>
         </div>
       </div>
@@ -55,8 +69,7 @@ export default function Collection({ selected, onToggle, search }: { selected: s
   const [shape, setShape] = useState('Toutes');
   const [minCarat, setMinCarat] = useState(0);
   const [sort, setSort] = useState('reco');
-  const [openD, setOpenD] = useState<Diamond | null>(null);
-  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpenD(null); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []);
+  const navigate = useNavigate();
   const [fancyIdx, setFancyIdx] = useState(1);
   const fancy = fancyColors[fancyIdx];
   const filtered = useMemo(() => {
@@ -114,7 +127,7 @@ export default function Collection({ selected, onToggle, search }: { selected: s
             </label>
           </Reveal>
 
-          <div className="mt-9 flex gap-2.5 overflow-x-auto pb-2 no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0">
+          <div className="mt-9 flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 py-2 sm:mx-0 sm:px-2 sm:rounded-full sm:border sm:border-cream-200 sm:bg-white sm:w-fit sm:max-w-full sm:shadow-[0_10px_30px_rgba(7,27,18,.06)]">
             <button className={pill(universe === 'tous' && minCarat === 0)} onClick={() => quick('tous')}>Tous</button>
             <button className={pill(universe === 'incolore')} onClick={() => quick('incolore')}>Incolores</button>
             <button className={pill(universe === 'fancy')} onClick={() => quick('fancy')}>Fancy Color</button>
@@ -136,8 +149,8 @@ export default function Collection({ selected, onToggle, search }: { selected: s
               <button onClick={() => quick('tous')} className="mt-4 underline underline-offset-4 text-forest-800">Réinitialiser les filtres</button>
             </div>
           ) : (
-            <motion.div layout className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              <AnimatePresence mode="popLayout">{filtered.map((d, i) => <DiamondCard key={d.id} d={d} i={i} selected={selected.includes(d.id)} onToggle={() => onToggle(d)} onOpen={() => setOpenD(d)} />)}</AnimatePresence>
+            <motion.div layout className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-6">
+              <AnimatePresence mode="popLayout">{filtered.map((d, i) => <DiamondCard key={d.id} d={d} i={i} selected={selected.includes(d.id)} onToggle={() => onToggle(d)} onOpen={() => navigate(`/diamond/${d.id}`)} />)}</AnimatePresence>
             </motion.div>
           )}
           <Reveal className="mt-10 text-center">
@@ -209,40 +222,6 @@ export default function Collection({ selected, onToggle, search }: { selected: s
           </div>
         </div>
       </section>
-
-      {/* Modal diamant */}
-      <AnimatePresence>{openD && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[80] bg-forest-950/70 backdrop-blur-sm grid place-items-center p-4" onClick={() => setOpenD(null)}>
-          <motion.div initial={{ y: 40, scale: .95, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 20 }} onClick={e => e.stopPropagation()} className="bg-cream-50 rounded-[30px] max-w-3xl w-full overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto">
-            <div className="grid sm:grid-cols-2">
-              <div className="relative grid place-items-center py-12" style={{ background: `radial-gradient(circle at 50% 40%, ${openD.tint}, #ffffff 72%)` }}>
-                <span className="absolute top-4 left-4 text-[10px] tracking-[0.2em] uppercase bg-forest-900 text-gold-300 rounded-full px-3 py-1.5">Glisser · Vue 360°</span>
-                <motion.span animate={{ rotateY: [0, 360] }} transition={{ repeat: Infinity, duration: 7, ease: 'linear' }} style={{ transformStyle: 'preserve-3d' }} className="floaty inline-block">
-                  <Gem shape={openD.shape} tint={openD.tint} tint2={openD.tint2} size={190} uid={'m' + openD.id} />
-                </motion.span>
-                <span className="mt-3 text-[10px] tracking-[0.24em] uppercase text-forest-700/60">Rotation automatique · {openD.tech}</span>
-              </div>
-              <div className="p-7 sm:p-8 relative">
-                <button onClick={() => setOpenD(null)} className="absolute top-4 right-4 w-9 h-9 grid place-items-center rounded-full bg-cream-100 hover:bg-cream-200" aria-label="Fermer"><X size={16} /></button>
-                <p className="text-[10px] tracking-[0.26em] uppercase text-gold-600">Réf. {openD.ref} · IGI certifié</p>
-                <h3 className="font-display text-3xl mt-2 text-forest-950">{openD.shape} <em className="text-forest-700">{openD.carat.toFixed(2).replace('.', ',')} ct</em></h3>
-                <dl className="mt-5 space-y-2.5 text-sm">
-                  {[['Couleur', openD.color], ['Pureté', openD.clarity], ['Taille', openD.cut], ['Polissage', openD.polish ?? '—'], ['Symétrie', openD.symmetry ?? '—'], ['Mesures', openD.measure], ['Origine', openD.tech]].map(([k, v]) => (
-                    <div key={k} className="flex justify-between border-b border-dashed border-cream-200 pb-2"><dt className="text-forest-700/70">{k}</dt><dd className="font-medium text-forest-950">{v}</dd></div>
-                  ))}
-                </dl>
-                <p className="mt-5 flex items-center gap-2 text-[12px] text-forest-700"><BadgeCheck size={15} className="text-gold-600" /> Certificat gemmologique inclus · Livraison DHL/EPS assurée · 7 à 14 jours</p>
-                <div className="mt-5 flex items-center justify-between">
-                  <p className="font-display text-3xl font-semibold text-forest-950">{fmt(openD.price)}</p>
-                  <button onClick={() => onToggle(openD)} className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] tracking-[0.14em] uppercase transition-all ${selected.includes(openD.id) ? 'bg-forest-900 text-gold-300' : 'bg-gold-500 text-forest-950 hover:bg-gold-400'}`}>
-                    {selected.includes(openD.id) ? <><Check size={13} /> Dans la sélection</> : <><Plus size={13} /> Ajouter</>}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}</AnimatePresence>
     </>
   );
 }

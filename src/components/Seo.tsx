@@ -205,7 +205,7 @@ export function Seo() {
           offers: {
             '@type': 'Offer',
             url: origin + path,
-            priceCurrency: 'EUR',
+            priceCurrency: 'USD',
             price: Math.round(d.price_eur),
             availability: 'https://schema.org/' + (d.status === 'available' ? 'InStock' : 'OutOfStock'),
           },

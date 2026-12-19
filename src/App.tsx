@@ -1,3 +1,4 @@
+import { CurrencyArea } from '@/components/CurrencySwitch';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { CartProvider } from '@/lib/cart';
 import { AuthProvider } from '@/lib/auth';
@@ -32,7 +33,7 @@ export default function App() {
           <CartProvider>
           <div className="min-h-screen bg-[#f8f6f0] flex flex-col">
             <Seo />
-            <HomeContentProvider><RefonteShell>
+            <CurrencyArea><HomeContentProvider><RefonteShell>
               <Routes>
                 <Route path="/" element={<CmsPageOrFallback slug="accueil"><HomePage /></CmsPageOrFallback>} />
                 <Route path="/collection" element={<CmsPageOrFallback slug="collection"><CollectionPage /></CmsPageOrFallback>} />
@@ -49,7 +50,7 @@ export default function App() {
                 <Route path="/commander" element={<CheckoutPage />} />
                 <Route path="*" element={<HomePage />} />
               </Routes>
-            </RefonteShell></HomeContentProvider>
+            </RefonteShell></HomeContentProvider></CurrencyArea>
             <InstallApp />
           </div>
           </CartProvider>
