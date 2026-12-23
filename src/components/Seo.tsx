@@ -21,6 +21,11 @@ const PAGES: Record<string, Pair> = {
     en: ['Design your own jewellery', 'Design a ring or jewel around the diamond you choose.'],
     it: ['Create il vostro gioiello su misura', 'Componete un anello o un gioiello attorno al diamante che scegliete.'],
   },
+  '/studio': {
+    fr: ['Studio de création de bague en 3D', 'Composez votre bague en 3D autour d’un diamant DIAM’VERO et demandez un devis.'],
+    en: ['3D ring design studio', 'Design your ring in 3D around a DIAM’VERO diamond and request a quote.'],
+    it: ['Studio 3D per il tuo anello', 'Componi il tuo anello in 3D attorno a un diamante DIAM’VERO e richiedi un preventivo.'],
+  },
   '/guide': {
     fr: ['Guide du diamant : les 4C', 'Comprendre la taille, la couleur, la pureté et le carat.'],
     en: ['Diamond guide: the 4Cs', 'Understand cut, colour, clarity and carat.'],

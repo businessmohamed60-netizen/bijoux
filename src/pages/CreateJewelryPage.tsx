@@ -290,6 +290,12 @@ export function CreateJewelryPage() {
         />
       </section>
 
+      <section className="px-4 py-10 text-center bg-forest-900">
+        <Link to="/studio" className="inline-block bg-[#d7b56d] text-[#12261c] text-xs uppercase tracking-[0.18em] rounded-full px-8 py-4">
+          Studio 3D →
+        </Link>
+      </section>
+
       <SmartAdvisor diamonds={diamonds} />
 
       {/* Filter bar */}

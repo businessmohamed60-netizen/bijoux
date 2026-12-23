@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { fetchDiamond } from '@/lib/api';
 import { formatPrice, formatCarat } from '@/lib/format';
+import { fromDiamond } from '@/studio/catalogue';
 import { useCart } from '@/lib/cart';
 import { useT } from '@/lib/useT';
 import { useLang } from '@/lib/i18n';
@@ -314,7 +315,7 @@ export function DiamondDetailPage() {
           <Sparkles size={22} strokeWidth={1.5} className="text-[#d7b56d] mb-3" />
           <h3 className="font-serif text-2xl text-white">{t('pdpBespokeTitle')}</h3>
           <p className="text-sm text-stone-300 mt-2 mb-5">{t('pdpBespokeText')}</p>
-          <Link to="/creer-votre-bijou" className="inline-flex items-center gap-2 bg-[#d7b56d] text-[#12261c] text-xs uppercase tracking-[0.16em] rounded-full px-6 py-3 hover:bg-[#ecd39b] transition-colors">
+          <Link to={fromDiamond(diamond) ? `/studio?diamond=${encodeURIComponent(diamond.stock_id)}` : '/studio'} className="inline-flex items-center gap-2 bg-[#d7b56d] text-[#12261c] text-xs uppercase tracking-[0.16em] rounded-full px-6 py-3 hover:bg-[#ecd39b] transition-colors">
             {t('heroCta2')} <ArrowRight size={14} />
           </Link>
         </div>

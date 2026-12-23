@@ -1,4 +1,5 @@
 import { CurrencyArea } from '@/components/CurrencySwitch';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { CartProvider } from '@/lib/cart';
 import { AuthProvider } from '@/lib/auth';
@@ -23,6 +24,8 @@ import { AdminPage } from '@/pages/AdminPage';
 import { CmsPublicPage, CmsPageOrFallback } from '@/pages/AdminCms';
 import { useParams } from 'react-router-dom';
 
+const StudioPage = lazy(() => import('@/pages/StudioPage').then((m) => ({ default: m.StudioPage })));
+
 function CmsRoute() { const { slug = '' } = useParams(); return <CmsPublicPage slug={slug} />; }
 
 export default function App() {
@@ -39,6 +42,7 @@ export default function App() {
                 <Route path="/collection" element={<CmsPageOrFallback slug="collection"><CollectionPage /></CmsPageOrFallback>} />
                 <Route path="/diamond/:stockId" element={<DiamondDetailPage />} />
                 <Route path="/creer-votre-bijou" element={<CmsPageOrFallback slug="creer-votre-bijou"><CreateJewelryPage /></CmsPageOrFallback>} />
+                <Route path="/studio" element={<Suspense fallback={<div className="min-h-[60vh]" />}><StudioPage /></Suspense>} />
                 <Route path="/guide" element={<CmsPageOrFallback slug="guide"><GuidePage /></CmsPageOrFallback>} />
                 <Route path="/journal" element={<CmsPageOrFallback slug="journal"><JournalPage /></CmsPageOrFallback>} />
                 <Route path="/philosophie" element={<CmsPageOrFallback slug="philosophie"><PhilosophyPage /></CmsPageOrFallback>} />

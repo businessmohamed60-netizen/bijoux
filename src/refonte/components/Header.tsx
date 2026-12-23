@@ -75,12 +75,15 @@ export default function Header({ lang, setLang, count, onCart, onNouveautes, onS
                 )}
               </AnimatePresence>
             </div>
+            <a href="/studio" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gold-500 text-forest-950 font-semibold px-3.5 py-1.5 hover:bg-gold-300 transition-colors">
+              <PenTool size={13} /> Studio DIAM’VERO
+            </a>
             {restNav.map(([label, href]: any) => (
               <a key={label} href={href} className="relative py-2 whitespace-nowrap hover:text-gold-300 transition-colors after:absolute after:left-0 after:-bottom-0.5 after:h-px after:w-0 after:bg-gold-400 after:transition-all after:duration-300 hover:after:w-full">{label}</a>
             ))}
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
-            <button onClick={onNouveautes} className="hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase border border-gold-500/60 text-gold-300 rounded-full px-3 py-1.5 hover:bg-gold-500 hover:text-forest-950 transition-all">
+            <button onClick={onNouveautes} className="hidden 2xl:inline-flex whitespace-nowrap items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase border border-gold-500/60 text-gold-300 rounded-full px-3 py-1.5 hover:bg-gold-500 hover:text-forest-950 transition-all">
               <Sparkles size={12} /> {L.nouveautes}
             </button>
             <div className="hidden sm:flex rounded-full border border-cream-100/25 overflow-hidden text-[10px] tracking-widest">
@@ -104,7 +107,7 @@ export default function Header({ lang, setLang, count, onCart, onNouveautes, onS
               <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
                 <Search size={16} className="text-gold-400 shrink-0" />
                 <input autoFocus onChange={e => onSearch(e.target.value)} placeholder={L.search} className="w-full bg-transparent outline-none text-cream-50 placeholder:text-cream-100/40 text-sm tracking-wide" />
-                <a href="#collection" onClick={() => setShowSearch(false)} className="text-[11px] tracking-[0.18em] uppercase text-gold-300 shrink-0 flex items-center gap-1">Voir <ChevronDown size={12} /></a>
+                <a href="#collection" onClick={() => setShowSearch(false)} className="text-[11px] tracking-[0.18em] uppercase text-gold-300 shrink-0 flex items-center gap-1">{({fr:'Voir',en:'View',it:'Vedi'})[lang]} <ChevronDown size={12} /></a>
               </div>
             </motion.div>
           )}
@@ -117,6 +120,7 @@ export default function Header({ lang, setLang, count, onCart, onNouveautes, onS
                 <div className="ml-1.5 border-l border-gold-500/40 pl-4 flex flex-col">
                   {princesseItems.map(([label, href]: any) => (<a key={label} href={href} onClick={() => setOpen(false)} className="py-2.5 border-b border-white/5 hover:text-gold-300">{label}</a>))}
                 </div>
+                <a href="/studio" onClick={() => setOpen(false)} className="my-2 flex items-center justify-center gap-2 rounded-full bg-gold-500 text-forest-950 font-semibold py-3"><PenTool size={13} /> Studio DIAM’VERO</a>
                 {restNav.map(([label, href]: any) => (<a key={label} href={href} onClick={() => setOpen(false)} className="py-2.5 border-b border-white/5 hover:text-gold-300">{label}</a>))}
                 <button onClick={() => { onNouveautes(); setOpen(false); }} className="text-left py-2.5 text-gold-300 flex items-center gap-2"><Sparkles size={13} /> {L.nouveautes}</button>
                 <div className="flex gap-2 py-3">{(['fr','en','it'] as Lang[]).map(l => (<button key={l} onClick={() => setLang(l)} className={`px-3 py-1.5 rounded-full border uppercase ${lang === l ? 'bg-gold-500 text-forest-950 border-gold-500' : 'border-white/25'}`}>{l}</button>))}</div>

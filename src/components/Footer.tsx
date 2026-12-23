@@ -32,6 +32,7 @@ export function Footer() {
             {t('footerInfo')}
           </p>
           <ul className="space-y-2 text-sm">
+            <li><Link to="/studio" className="hover:text-white transition-colors">Studio 3D</Link></li>
             <li><Link to="/creer-votre-bijou" className="hover:text-white transition-colors">{t('fCreate')}</Link></li>
             <li><Link to="/guide" className="hover:text-white transition-colors">{t('fGuide')}</Link></li>
             <li><Link to="/guide#certification" className="hover:text-white transition-colors">{t('fCert')}</Link></li>

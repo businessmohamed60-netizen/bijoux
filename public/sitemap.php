@@ -10,7 +10,7 @@ require __DIR__ . '/api/config.php';
 header('Content-Type: application/xml; charset=utf-8');
 $today = date('Y-m-d');
 $pages = [
-    '/' => ['1.0', 'weekly'], '/collection' => ['0.9', 'daily'], '/creer-votre-bijou' => ['0.8', 'monthly'],
+    '/' => ['1.0', 'weekly'], '/collection' => ['0.9', 'daily'], '/creer-votre-bijou' => ['0.8', 'monthly'], '/studio' => ['0.8', 'monthly'],
     '/guide' => ['0.7', 'monthly'], '/journal' => ['0.6', 'weekly'], '/philosophie' => ['0.5', 'yearly'],
     '/devenir-marchand' => ['0.7', 'monthly'], '/faq' => ['0.6', 'monthly'], '/contact' => ['0.5', 'yearly'],
 ];
