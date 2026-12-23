@@ -104,7 +104,7 @@ export default function Header({ lang, setLang, count, onCart, onNouveautes, onS
               <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
                 <Search size={16} className="text-gold-400 shrink-0" />
                 <input autoFocus onChange={e => onSearch(e.target.value)} placeholder={L.search} className="w-full bg-transparent outline-none text-cream-50 placeholder:text-cream-100/40 text-sm tracking-wide" />
-                <a href="#collection" onClick={() => setShowSearch(false)} className="text-[11px] tracking-[0.18em] uppercase text-gold-300 shrink-0 flex items-center gap-1">Voir <ChevronDown size={12} /></a>
+                <a href="#collection" onClick={() => setShowSearch(false)} className="text-[11px] tracking-[0.18em] uppercase text-gold-300 shrink-0 flex items-center gap-1">{({fr:'Voir',en:'View',it:'Vedi'})[lang]} <ChevronDown size={12} /></a>
               </div>
             </motion.div>
           )}
